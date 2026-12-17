@@ -23,6 +23,9 @@ sealed class AutomaticTimingEvent {
 
 /** GPS timestamps are monotonic; incomplete laps are discarded across pauses or bad fixes. */
 class AutomaticLapTimer(private val course: TimingCourse) {
+    companion object {
+        const val MAX_FIX_GAP_MS = 3_000L
+    }
     private val startGate = GateCrossingDetector(course.startLine)
     private val finishGate = if (course.isClosed) null else GateCrossingDetector(course.finishLine!!)
     private var previous: TimingFix? = null
@@ -57,7 +60,7 @@ class AutomaticLapTimer(private val course: TimingCourse) {
         if (!raw.isUsable) return invalidate()
         val interval = last?.let { raw.timestamp - it.timestamp }
         val movement = last?.let { gpsDistance(it.point, raw.point) } ?: 0.0
-        if (interval != null && (interval > 3_000L || movement / (interval / 1000.0) > 120.0)) {
+        if (interval != null && (interval > MAX_FIX_GAP_MS || movement / (interval / 1000.0) > 120.0)) {
             val events = invalidate()
             acceptBaseline(raw)
             return events

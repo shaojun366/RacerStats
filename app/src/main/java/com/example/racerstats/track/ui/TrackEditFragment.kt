@@ -10,12 +10,16 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.racerstats.R
 import com.example.racerstats.databinding.FragmentTrackEditBinding
 import com.example.racerstats.maps.MapSupport
+import com.example.racerstats.maps.addTrackPolylines
 import com.example.racerstats.timing.gpsDistance
+import com.example.racerstats.timing.isValidGate
 import com.example.racerstats.track.TrackViewModel
 import com.example.racerstats.track.model.GpsPoint
 import com.example.racerstats.track.model.TrackEditEvent
@@ -92,6 +96,13 @@ class TrackEditFragment : Fragment() {
             setupMap(map, false)
             updateUI(viewModel.trackEdit.value)
         })
+        if (!mapsConfigured) {
+            binding.editorDescription.setText(R.string.editor_local_description)
+            binding.cbSeparateFinishLine.visibility = View.GONE
+            binding.finishHelp.visibility = View.GONE
+            binding.btnSetStartLine.visibility = View.GONE
+            binding.btnSetFinishLine.visibility = View.GONE
+        }
     }
 
     private fun setupMap(map: GoogleMap, isStart: Boolean) {
@@ -150,7 +161,7 @@ class TrackEditFragment : Fragment() {
             return
         }
         val lines = listOfNotNull(state.startLine, state.finishLine.takeIf { state.hasSeparateFinishLine })
-        if (lines.any { gpsDistance(it.first, it.second) !in 2.0..500.0 }) {
+        if (lines.any { !isValidGate(it) }) {
             showMessage(getString(R.string.editor_line_invalid))
             return
         }
@@ -165,12 +176,14 @@ class TrackEditFragment : Fragment() {
             viewModel.isSaving.collectLatest { updateUI(viewModel.trackEdit.value) }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.events.collectLatest { event ->
-                when (event) {
-                    is TrackEditEvent.NavigateBack -> findNavController().navigateUp()
-                    is TrackEditEvent.ShowError -> Snackbar.make(binding.root,
-                        getString(event.messageRes, *event.formatArgs), Snackbar.LENGTH_LONG).show()
-                    is TrackEditEvent.ShowMessage -> showMessage(getString(event.messageRes, *event.formatArgs))
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.events.collect { event ->
+                    when (event) {
+                        is TrackEditEvent.NavigateBack -> findNavController().navigateUp()
+                        is TrackEditEvent.ShowError -> Snackbar.make(binding.root,
+                            getString(event.messageRes, *event.formatArgs), Snackbar.LENGTH_LONG).show()
+                        is TrackEditEvent.ShowMessage -> showMessage(getString(event.messageRes, *event.formatArgs))
+                    }
                 }
             }
         }
@@ -213,6 +226,8 @@ class TrackEditFragment : Fragment() {
     private fun updateHint(view: android.widget.TextView, line: Pair<GpsPoint, GpsPoint>?, selecting: Boolean) {
         view.text = when {
             selecting -> getString(if (previewPoint == null) R.string.editor_first_point else R.string.editor_second_point)
+            !mapsConfigured -> if (line == null) getString(R.string.track_missing_gate)
+                else getString(R.string.editor_saved_line, gpsDistance(line.first, line.second))
             line != null -> getString(R.string.editor_saved_line, gpsDistance(line.first, line.second)) + "\n" + getString(R.string.editor_line_help)
             else -> getString(R.string.editor_line_help)
         }
@@ -261,6 +276,7 @@ class TrackEditFragment : Fragment() {
         val currentBinding = binding
         if (!startCameraPositioned && startLineMap != null) currentBinding.mapStartLine.doOnLayout { view ->
             if (_binding === currentBinding && !startCameraPositioned && view.width > 0 && view.height > 0) {
+                startLineMap?.addTrackPolylines(state.points, ContextCompat.getColor(requireContext(), R.color.track_line))
                 startLineMap?.moveCamera(CameraUpdateFactory.newLatLngBounds(mapBounds, view.width, view.height, 48))
                 startCameraPositioned = true
             }
@@ -268,6 +284,7 @@ class TrackEditFragment : Fragment() {
         if (!finishCameraPositioned && state.hasSeparateFinishLine && finishLineMap != null) {
             currentBinding.mapFinishLine.doOnLayout { view ->
                 if (_binding === currentBinding && !finishCameraPositioned && view.width > 0 && view.height > 0) {
+                    finishLineMap?.addTrackPolylines(state.points, ContextCompat.getColor(requireContext(), R.color.track_line))
                     finishLineMap?.moveCamera(CameraUpdateFactory.newLatLngBounds(mapBounds, view.width, view.height, 48))
                     finishCameraPositioned = true
                 }

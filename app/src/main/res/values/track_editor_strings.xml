@@ -2,6 +2,7 @@
     <string name="editor_title">编辑赛道</string>
     <string name="editor_back">返回赛道</string>
     <string name="editor_description">调整赛道名称和过线位置，为下一次计时做好准备。</string>
+    <string name="editor_local_description">可修改赛道名称。手动调整计时线需先配置底图。</string>
     <string name="editor_track_name">赛道名称</string>
     <string name="editor_start_step">01 · 开始计时</string>
     <string name="editor_finish_step">02 · 完成计时</string>

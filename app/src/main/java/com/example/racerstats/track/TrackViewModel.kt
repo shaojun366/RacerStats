@@ -1,8 +1,11 @@
 package com.example.racerstats.track
 
+import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.racerstats.R
+import com.example.racerstats.timing.isValidGate
 import com.example.racerstats.location.LocationManager as RacerLocationManager
 import com.example.racerstats.track.model.GpsPoint
 import com.example.racerstats.track.model.TrackBounds
@@ -10,12 +13,12 @@ import com.example.racerstats.track.model.TrackDetails
 import com.example.racerstats.track.model.TrackEditEvent
 import com.example.racerstats.track.model.TrackEditState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,7 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class TrackViewModel @Inject constructor(
     private val trackManager: TrackManager,
-    private val trackRecorder: TrackRecorder,
+    @get:VisibleForTesting internal val trackRecorder: TrackRecorder,
     private val locationManager: RacerLocationManager
 ) : ViewModel() {
     
@@ -35,8 +38,7 @@ class TrackViewModel @Inject constructor(
         initialValue = emptyList()
     )
     
-    private val _currentTrackPoints = MutableStateFlow<List<GpsPoint>>(emptyList())
-    val currentTrackPoints = _currentTrackPoints.asStateFlow()
+    val currentTrackPoints = trackRecorder.currentPoints
     
     private val _lineSettingState = MutableStateFlow<LineSettingState>(LineSettingState.NotSetting)
     val lineSettingState = _lineSettingState.asStateFlow()
@@ -50,14 +52,9 @@ class TrackViewModel @Inject constructor(
     private val _trackEdit = MutableStateFlow(TrackEditState())
     val trackEdit = _trackEdit.asStateFlow()
 
-    private val _events = MutableSharedFlow<TrackEditEvent>(extraBufferCapacity = 1)
-    val events = _events.asSharedFlow()
-    
-    // 临时存储起终点线的点位
-    private var startLinePoint1: GpsPoint? = null
-    private var startLinePoint2: GpsPoint? = null
-    private var finishLinePoint1: GpsPoint? = null
-    private var finishLinePoint2: GpsPoint? = null
+    // Each screen owns one ViewModel and one consumer. Queue results across view recreation.
+    private val _events = Channel<TrackEditEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
 
     private var editingLine: EditingLine? = null
     private var editingFirstPoint: GpsPoint? = null
@@ -67,200 +64,142 @@ class TrackViewModel @Inject constructor(
     val isSaving = _isSaving.asStateFlow()
     private val _deletedTrackId = MutableStateFlow<String?>(null)
     val deletedTrackId = _deletedTrackId.asStateFlow()
-    private var ownsLocation = false
+    private var locationJob: Job? = null
     
     // 宽容度管理
     private val _currentTolerance = MutableStateFlow(TrackMatcher.THRESHOLD_STREET_CIRCUIT)
     val currentTolerance = _currentTolerance.asStateFlow()
     
-    init {
-        // 观察定位更新
-        viewModelScope.launch {
-            locationManager.locationUpdates.collectLatest { data ->
-                if (recordingState.value is TrackRecorder.RecordingState.Recording) {
-                    trackRecorder.addPoint(data.latitude, data.longitude, data.altitude)
-                    updateCurrentTrackPoints()
-                }
-            }
-        }
-    }
-    
     fun startRecording() {
-        viewModelScope.launch {
-            try {
-                locationManager.startUpdates()
-                ownsLocation = true
-                resetState()
-                trackRecorder.startRecording()
-            } catch (e: Exception) {
-                _events.emit(
-                    TrackEditEvent.ShowError(
-                        R.string.error_saving_track,
-                        arrayOf("Failed to start GPS: ${e.message}")
-                    )
-                )
-            }
-        }
+        if (_isSaving.value || recordingState.value !is TrackRecorder.RecordingState.Idle) return
+        if (!startLocation()) return
+        resetState()
+        trackRecorder.startRecording(SystemClock.elapsedRealtime())
     }
     
     fun pauseRecording() {
         trackRecorder.pauseRecording()
+        locationJob?.cancel()
+        if (locationJob != null) locationManager.stopLocationUpdates()
+        locationJob = null
     }
     
     fun resumeRecording() {
-        locationManager.startUpdates()
-        ownsLocation = true
-        trackRecorder.resumeRecording()
+        if (_isSaving.value || recordingState.value !is TrackRecorder.RecordingState.Paused) return
+        if (!startLocation()) return
+        if (_linePreviewState.value.generated) _linePreviewState.value = LinePreviewState()
+        trackRecorder.resumeRecording(SystemClock.elapsedRealtime())
+    }
+
+    private fun startLocation(): Boolean {
+        try {
+            locationManager.startUpdates()
+            locationJob = viewModelScope.launch {
+                locationManager.locationUpdates.collect { data ->
+                    trackRecorder.addLocation(data, SystemClock.elapsedRealtime())
+                }
+            }
+            return true
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            _events.trySend(TrackEditEvent.ShowError(R.string.recording_gps_unavailable))
+            return false
+        }
     }
 
     fun pauseForBackground() {
-        if (ownsLocation) {
-            trackRecorder.pauseRecording()
-            locationManager.stopLocationUpdates()
-        }
+        pauseRecording()
     }
-    
+
+    fun suggestGates(separateFinish: Boolean) {
+        if (_isSaving.value || recordingState.value !is TrackRecorder.RecordingState.Paused) return
+        val suggestion = RecordedGates.suggest(currentTrackPoints.value, separateFinish)
+        if (suggestion == null) {
+            _linePreviewState.value = LinePreviewState()
+            _events.trySend(TrackEditEvent.ShowError(R.string.recording_gate_unavailable))
+            return
+        }
+        _linePreviewState.value = suggestion
+    }
+
     fun toggleLineSettingMode() {
-        val currentState = _lineSettingState.value
-        _lineSettingState.value = when (currentState) {
-            is LineSettingState.NotSetting -> LineSettingState.SettingStartLine
-            is LineSettingState.SettingStartLine -> {
-                if (startLinePoint1 != null && startLinePoint2 != null) {
-                    LineSettingState.SettingFinishLine
-                } else {
-                    currentState
-                }
+        if (_isSaving.value) return
+        _lineSettingState.value = when (_lineSettingState.value) {
+            LineSettingState.NotSetting -> LineSettingState.SettingStartLine
+            LineSettingState.SettingStartLine, LineSettingState.SettingFinishLine -> {
+                _linePreviewState.update { it.copy(startPointPreview = null, finishPointPreview = null) }
+                LineSettingState.NotSetting
             }
-            is LineSettingState.SettingFinishLine -> LineSettingState.NotSetting
         }
     }
-    
+
     fun handleMapClick(point: GpsPoint) {
+        if (_isSaving.value) return
+        val state = _linePreviewState.value
         when (_lineSettingState.value) {
-            is LineSettingState.SettingStartLine -> {
-                if (startLinePoint1 == null) {
-                    startLinePoint1 = point
-                    _linePreviewState.update {
-                        it.copy(startPointPreview = point)
-                    }
-                } else if (startLinePoint2 == null) {
-                    startLinePoint2 = point
-                    _linePreviewState.update {
-                        it.copy(
-                            startLine = Pair(startLinePoint1!!, startLinePoint2!!),
-                            startPointPreview = null
-                        )
-                    }
+            LineSettingState.SettingStartLine -> {
+                val first = state.startPointPreview
+                if (first == null) {
+                    _linePreviewState.value = state.copy(startPointPreview = point)
+                } else if (isValidGate(first to point)) {
+                    _linePreviewState.value = LinePreviewState(startLine = first to point)
                     _lineSettingState.value = LineSettingState.SettingFinishLine
-                } else {
-                    // 重新选择起点线
-                    startLinePoint1 = point
-                    startLinePoint2 = null
-                    _linePreviewState.update {
-                        it.copy(startLine = null, startPointPreview = point)
-                    }
-                }
+                } else _events.trySend(TrackEditEvent.ShowError(R.string.editor_line_invalid))
             }
-            is LineSettingState.SettingFinishLine -> {
-                if (finishLinePoint1 == null) {
-                    finishLinePoint1 = point
-                    _linePreviewState.update {
-                        it.copy(finishPointPreview = point)
-                    }
-                } else if (finishLinePoint2 == null) {
-                    finishLinePoint2 = point
-                    _linePreviewState.update {
-                        it.copy(
-                            finishLine = Pair(finishLinePoint1!!, finishLinePoint2!!),
-                            finishPointPreview = null
-                        )
-                    }
+            LineSettingState.SettingFinishLine -> {
+                val first = state.finishPointPreview
+                if (first == null) {
+                    _linePreviewState.value = state.copy(finishPointPreview = point)
+                } else if (isValidGate(first to point)) {
+                    _linePreviewState.value = state.copy(finishLine = first to point, finishPointPreview = null)
                     _lineSettingState.value = LineSettingState.NotSetting
-                } else {
-                    // 重新选择终点线
-                    finishLinePoint1 = point
-                    finishLinePoint2 = null
-                    _linePreviewState.update {
-                        it.copy(finishLine = null, finishPointPreview = point)
-                    }
-                }
+                } else _events.trySend(TrackEditEvent.ShowError(R.string.editor_line_invalid))
             }
-            else -> {}
+            LineSettingState.NotSetting -> Unit
         }
     }
-    
+
     fun saveTrack(name: String) {
         if (_isSaving.value) return
+        val preview = _linePreviewState.value
+        val startLine = preview.startLine
         if (name.isBlank()) {
-            viewModelScope.launch { _events.emit(TrackEditEvent.ShowError(R.string.error_track_name_empty)) }
+            _events.trySend(TrackEditEvent.ShowError(R.string.error_track_name_empty))
             return
         }
-        if (startLinePoint1 == null || startLinePoint2 == null) {
-            viewModelScope.launch { _events.emit(TrackEditEvent.ShowError(R.string.error_start_line_not_set)) }
+        if (startLine == null || preview.startPointPreview != null) {
+            _events.trySend(TrackEditEvent.ShowError(R.string.error_start_line_not_set))
             return
         }
-        if ((finishLinePoint1 == null) != (finishLinePoint2 == null)) {
-            viewModelScope.launch { _events.emit(TrackEditEvent.ShowError(R.string.error_finish_line_not_set)) }
+        if (preview.finishPointPreview != null) {
+            _events.trySend(TrackEditEvent.ShowError(R.string.error_finish_line_not_set))
             return
         }
         _isSaving.value = true
-        trackRecorder.pauseRecording()
+        pauseRecording()
         viewModelScope.launch {
             try {
-                val points = trackRecorder.getPoints()
-                
-                if (startLinePoint1 == null || startLinePoint2 == null) {
-                    _events.emit(TrackEditEvent.ShowError(R.string.error_start_line_not_set))
-                    return@launch
-                }
-                
-                val startLine = Pair(startLinePoint1!!, startLinePoint2!!)
-                val finishLine = if (finishLinePoint1 != null && finishLinePoint2 != null) {
-                    Pair(finishLinePoint1!!, finishLinePoint2!!)
-                } else {
-                    null
-                }
-                
-                trackManager.saveTrack(name.trim(), points, startLine, finishLine, _currentTolerance.value)
+                trackManager.saveTrack(name.trim(), currentTrackPoints.value, startLine, preview.finishLine, _currentTolerance.value)
                 trackRecorder.stopRecording()
-                locationManager.stopLocationUpdates()
-                ownsLocation = false
-                
-                // 重置状态
                 resetState()
-                _events.emit(TrackEditEvent.ShowMessage(R.string.track_saved))
-                _events.emit(TrackEditEvent.NavigateBack)
+                _events.send(TrackEditEvent.ShowMessage(R.string.track_saved))
+                _events.send(TrackEditEvent.NavigateBack)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                _events.emit(
-                    TrackEditEvent.ShowError(
-                        R.string.error_saving_track,
-                        arrayOf(e.message ?: "Unknown error")
-                    )
-                )
+                _events.send(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf(e.message)))
             } finally {
                 _isSaving.value = false
             }
         }
     }
-    
+
     private fun resetState() {
-        _currentTrackPoints.value = emptyList()
         _lineSettingState.value = LineSettingState.NotSetting
         _linePreviewState.value = LinePreviewState()
-        startLinePoint1 = null
-        startLinePoint2 = null
-        finishLinePoint1 = null
-        finishLinePoint2 = null
-        editingLine = null
-        editingFirstPoint = null
     }
 
     override fun onCleared() {
-        if (ownsLocation) {
-            locationManager.stopLocationUpdates()
-            trackRecorder.pauseRecording()
-        }
+        pauseRecording()
         super.onCleared()
     }
 
@@ -274,7 +213,7 @@ class TrackViewModel @Inject constructor(
                 _deletedTrackId.value = trackId
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                _events.emit(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf(e.message)))
+                _events.send(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf(e.message)))
             } finally {
                 _isSaving.value = false
             }
@@ -293,7 +232,7 @@ class TrackViewModel @Inject constructor(
             _trackEdit.update { it.copy(isLoading = true) }
             val details = trackManager.getTrackDetails(trackId)
             if (details == null) {
-                _events.emit(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf("Track not found")))
+                _events.send(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf("Track not found")))
                 _trackEdit.value = TrackEditState(isLoading = false)
                 return@launch
             }
@@ -359,14 +298,14 @@ class TrackViewModel @Inject constructor(
         val trackId = state.trackId
         if (trackId.isNullOrBlank()) {
             viewModelScope.launch {
-                _events.emit(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf("Missing track id")))
+                _events.send(TrackEditEvent.ShowError(R.string.error_saving_track, arrayOf("Missing track id")))
             }
             return
         }
 
         if (state.name.isBlank()) {
             viewModelScope.launch {
-                _events.emit(TrackEditEvent.ShowError(R.string.error_track_name_empty))
+                _events.send(TrackEditEvent.ShowError(R.string.error_track_name_empty))
             }
             return
         }
@@ -374,7 +313,7 @@ class TrackViewModel @Inject constructor(
         val startLine = state.startLine
         if (startLine == null) {
             viewModelScope.launch {
-                _events.emit(TrackEditEvent.ShowError(R.string.error_start_line_not_set))
+                _events.send(TrackEditEvent.ShowError(R.string.error_start_line_not_set))
             }
             return
         }
@@ -382,7 +321,7 @@ class TrackViewModel @Inject constructor(
         val finishLine = if (state.hasSeparateFinishLine) {
             state.finishLine ?: run {
                 viewModelScope.launch {
-                    _events.emit(TrackEditEvent.ShowError(R.string.error_finish_line_not_set))
+                    _events.send(TrackEditEvent.ShowError(R.string.error_finish_line_not_set))
                 }
                 return
             }
@@ -394,11 +333,11 @@ class TrackViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 trackManager.updateTrack(trackId, state.name, startLine, finishLine)
-                _events.emit(TrackEditEvent.ShowMessage(R.string.track_saved))
-                _events.emit(TrackEditEvent.NavigateBack)
+                _events.send(TrackEditEvent.ShowMessage(R.string.track_saved))
+                _events.send(TrackEditEvent.NavigateBack)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                _events.emit(
+                _events.send(
                     TrackEditEvent.ShowError(
                         R.string.error_saving_track,
                         arrayOf(e.message ?: "Unknown error")
@@ -408,12 +347,6 @@ class TrackViewModel @Inject constructor(
                 _isSaving.value = false
             }
         }
-    }
-
-
-    
-    private fun updateCurrentTrackPoints() {
-        _currentTrackPoints.value = trackRecorder.getPoints()
     }
 
     private fun calculateBounds(points: List<GpsPoint>): TrackBounds? {
@@ -468,5 +401,6 @@ data class LinePreviewState(
     val startLine: Pair<GpsPoint, GpsPoint>? = null,
     val startPointPreview: GpsPoint? = null,
     val finishLine: Pair<GpsPoint, GpsPoint>? = null,
-    val finishPointPreview: GpsPoint? = null
+    val finishPointPreview: GpsPoint? = null,
+    val generated: Boolean = false
 )

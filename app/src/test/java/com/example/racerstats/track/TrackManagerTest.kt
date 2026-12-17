@@ -41,6 +41,45 @@ class TrackManagerTest {
         assertTrue(dao.tracks.value.isEmpty())
     }
 
+    @Test fun lengthAndMinimumUseRecordedDistanceBeforeSimplifyingBends() = runBlocking {
+        val bend = listOf(GpsPoint(0.0, 0.0), GpsPoint(0.00008, 0.000445), GpsPoint(0.0, 0.00089))
+        manager.saveTrack("Bend", bend, line)
+        val saved = dao.tracks.value.single()
+        val stored = dao.getTrackPoints(saved.id)
+        assertEquals(2, stored.size)
+        assertEquals(100.55f, saved.length, 0.05f)
+        assertEquals(saved.length, stored.last().distance, 0f)
+    }
+
+    @Test fun pauseBoundariesSurviveSaveAndDoNotIncreaseCumulativeDistance() = runBlocking {
+        val route = listOf(GpsPoint(0.0, 0.0), GpsPoint(0.0, 0.00054),
+            GpsPoint(0.0, 0.01, startsNewSegment = true), GpsPoint(0.0, 0.01054))
+        manager.saveTrack("Two segments", route, line)
+        val saved = dao.tracks.value.single()
+        val stored = dao.getTrackPoints(saved.id)
+        assertEquals(120.1f, saved.length, 0.1f)
+        assertEquals(stored[1].distance, stored[2].distance, 0f)
+        assertEquals(route, manager.getTrackDetails(saved.id)!!.points)
+    }
+
+    @Test fun gapsAndInvalidGatesCannotQualifyATrack() = runBlocking {
+        val gap = listOf(line.first, GpsPoint(0.0, 1.0, startsNewSegment = true))
+        assertTrue(runCatching { manager.saveTrack("Gap", gap, line) }.exceptionOrNull() is IllegalArgumentException)
+        for (bad in listOf(line.first, GpsPoint(0.1, 0.0), GpsPoint(Double.NaN, 0.0))) {
+            assertTrue(runCatching { manager.saveTrack("Bad", points, line, line.first to bad) }
+                .exceptionOrNull() is IllegalArgumentException)
+        }
+        assertTrue(dao.tracks.value.isEmpty())
+    }
+
+    @Test fun aGapPreventsAutomaticReplacementInEitherDirection() = runBlocking {
+        val split = points.mapIndexed { i, p -> p.copy(startsNewSegment = i == 7) }
+        manager.saveTrack("Split", split, line)
+        assertNull(manager.saveTrack("Complete", points, line))
+        assertNull(manager.saveTrack("Split again", split, line))
+        assertEquals(3, dao.tracks.value.size)
+    }
+
     private class MemoryDao : TrackDao {
         val tracks = MutableStateFlow<List<Track>>(emptyList())
         private val points = mutableMapOf<String, List<TrackPoint>>()

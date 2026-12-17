@@ -76,7 +76,7 @@ class TrackRouteView @JvmOverloads constructor(
         fun px(p: GpsPoint) = (width / 2 + (east(p) - (minX + maxX) / 2) * scale).toFloat()
         fun py(p: GpsPoint) = (height / 2 - (north(p) - (minY + maxY) / 2) * scale).toFloat()
         route.reset()
-        points.forEachIndexed { i, p -> if (i == 0) route.moveTo(px(p), py(p)) else route.lineTo(px(p), py(p)) }
+        points.forEachIndexed { i, p -> if (i == 0 || p.startsNewSegment) route.moveTo(px(p), py(p)) else route.lineTo(px(p), py(p)) }
         pen.style = Paint.Style.STROKE
         pen.strokeJoin = Paint.Join.ROUND
         pen.strokeCap = Paint.Cap.ROUND
@@ -91,7 +91,7 @@ class TrackRouteView @JvmOverloads constructor(
         }
         gate(start, R.color.good)
         if (finish != start) gate(finish, R.color.bad)
-        points.firstOrNull()?.let {
+        points.firstOrNull()?.takeIf { start == null }?.let {
             pen.style = Paint.Style.FILL
             pen.color = ContextCompat.getColor(context, R.color.text)
             canvas.drawCircle(px(it), py(it), 4 * density, pen)

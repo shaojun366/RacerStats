@@ -52,6 +52,12 @@ class RacerStatsRegressionTest {
             assertVisible(scenario, R.id.btnStartFinish)
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             assertVisible(scenario, R.id.fabAddTrack)
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            assertVisible(scenario, R.id.tvLapTime)
+            scenario.onActivity {
+                it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_track
+            }
+            assertVisible(scenario, R.id.fabAddTrack)
             scenario.onActivity { activity -> ViewModelProvider(activity)[SessionViewModel::class.java].stop() }
         }
     }

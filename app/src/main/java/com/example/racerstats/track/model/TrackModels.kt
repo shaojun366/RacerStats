@@ -1,5 +1,6 @@
 package com.example.racerstats.track.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.util.UUID
@@ -23,7 +24,9 @@ data class TrackPoint(
     val longitude: Double,
     val altitude: Double,
     val distance: Float,    // 从起点累计距离
-    val sequence: Int       // 点位顺序
+    val sequence: Int,      // 点位顺序
+    @ColumnInfo(defaultValue = "0")
+    val startsNewSegment: Boolean = false
 )
 
 @Entity(tableName = "track_lines")
@@ -45,5 +48,6 @@ data class TrackLine(
 data class GpsPoint(
     val latitude: Double,
     val longitude: Double,
-    val altitude: Double = 0.0
+    val altitude: Double = 0.0,
+    val startsNewSegment: Boolean = false
 )
