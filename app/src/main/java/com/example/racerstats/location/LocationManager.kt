@@ -256,7 +256,14 @@ class LocationManager @Inject constructor(
         }
 
         if (!isDragyConnected) {
-            fallbackToPhoneGPS()
+            try {
+                fallbackToPhoneGPS()
+            } catch (error: RuntimeException) {
+                // Registration may have succeeded before the provider was disabled or permission revoked.
+                stopLocationUpdates()
+                _connectionStatus.postValue(ConnectionStatus.ERROR)
+                throw error
+            }
         }
     }
 

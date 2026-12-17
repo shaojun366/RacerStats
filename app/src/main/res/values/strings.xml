@@ -10,7 +10,7 @@
     <string name="track_length_format">长度：%.3f km</string>
     <string name="last_used_format">最近使用：%s</string>
     <string name="more_options">更多操作</string>
-    <string name="no_tracks">还没有赛道\n\n点击右下角 + 录制第一条赛道\n录制后在地图上设置起终点线并保存。</string>
+    <string name="no_tracks">还没有赛道\n\n点击右下角 + 录制第一条赛道\n录制后设置计时线并保存。</string>
     <string name="add_track">录制赛道</string>
     <string name="recording">赛道录制</string>
     <string name="pause">暂停</string>
@@ -18,8 +18,7 @@
     <string name="finish">完成</string>
     <string name="start_recording">开始录制</string>
     <string name="set_line">设起终点</string>
-    <string name="setting_start_line">设起点线</string>
-    <string name="setting_finish_line">设终点线</string>
+    <string name="recording_finish_optional">共用起点线</string>
     <string name="tap_to_set_start_line">在地图上点击两点，设置起点线</string>
     <string name="tap_to_set_finish_line">在地图上点击两点，设置终点线；闭合赛道可直接保存</string>
     <string name="track_name">赛道名称</string>

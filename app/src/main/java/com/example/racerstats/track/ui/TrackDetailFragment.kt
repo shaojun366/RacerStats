@@ -15,6 +15,7 @@ import androidx.navigation.fragment.navArgs
 import com.example.racerstats.R
 import com.example.racerstats.databinding.FragmentTrackDetailBinding
 import com.example.racerstats.maps.MapSupport
+import com.example.racerstats.maps.addTrackPolylines
 import com.example.racerstats.timing.TimingCourse
 import com.example.racerstats.track.TrackViewModel
 import com.example.racerstats.track.model.GpsPoint
@@ -51,7 +52,7 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
     private val args: TrackDetailFragmentArgs by navArgs()
     
     private var map: GoogleMap? = null
-    private var trackPolyline: Polyline? = null
+    private val trackPolylines = mutableListOf<Polyline>()
     private var startLineMarkers: Pair<Marker, Marker>? = null
     private var finishLineMarkers: Pair<Marker, Marker>? = null
     private val gatePolylines = mutableListOf<Polyline>()
@@ -140,7 +141,9 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
             tvTrackName.text = trackDetails.track.name
             tvLength.text = getString(R.string.track_distance_value, trackDetails.track.length / 1000f)
             tvBestLap.text = formatTime(session.bestLapForTrack(args.trackId))
-            tvPointCount.text = getString(R.string.track_detail_points, trackDetails.points.size)
+            val segments = 1 + trackDetails.points.drop(1).count { it.startsNewSegment }
+            tvPointCount.text = if (segments > 1) getString(R.string.recording_segments, trackDetails.points.size, segments)
+                else getString(R.string.track_detail_points, trackDetails.points.size)
             tvCourseType.setText(when {
                 trackDetails.startLine == null -> R.string.track_missing_gate
                 isClosed(trackDetails) -> R.string.track_closed_course
@@ -168,7 +171,8 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
     private fun updateMapDisplay(trackDetails: TrackDetails) {
         if (map == null) return
         // 清除旧的标记
-        trackPolyline?.remove()
+        trackPolylines.forEach { it.remove() }
+        trackPolylines.clear()
         startLineMarkers?.let { (m1, m2) ->
             m1.remove()
             m2.remove()
@@ -182,14 +186,8 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
         
         // 绘制轨迹
         val points = trackDetails.points.map { LatLng(it.latitude, it.longitude) }
-        if (points.isNotEmpty()) {
-            val polylineOptions = PolylineOptions()
-                .addAll(points)
-                .color(resources.getColor(R.color.track_line, null))
-                .width(8f)
-
-            trackPolyline = map?.addPolyline(polylineOptions)
-        }
+        map?.addTrackPolylines(trackDetails.points, resources.getColor(R.color.track_line, null))
+            ?.let(trackPolylines::addAll)
         
         // 绘制起点线
         trackDetails.startLine?.let { line ->
@@ -284,7 +282,7 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
 
     override fun onDestroyView() {
         map = null
-        trackPolyline = null
+        trackPolylines.clear()
         startLineMarkers = null
         finishLineMarkers = null
         gatePolylines.clear()

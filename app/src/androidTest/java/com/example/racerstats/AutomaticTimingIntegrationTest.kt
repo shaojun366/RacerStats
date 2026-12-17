@@ -2,7 +2,6 @@ package com.example.racerstats
 
 import android.os.SystemClock
 import androidx.lifecycle.ViewModelProvider
-import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -59,7 +58,7 @@ class AutomaticTimingIntegrationTest {
 
     @Test fun crossingARealSavedTrackRecordsIdentityAndPauseDiscardsThePartialLap(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val db = Room.databaseBuilder(context, RacerStatsDatabase::class.java, "racerstats.db").build()
+        val db = RacerStatsDatabase.open(context)
         val track = Track(id = UUID.randomUUID().toString(), name = "自动计时测试赛道", length = 100f)
         val metres = 111194.92664455873
         val line = TrackLine(track.id, 0.0, -10 / metres, 0.0, 10 / metres)
@@ -137,6 +136,18 @@ class AutomaticTimingIntegrationTest {
                 db.trackDao().insertTrack(track.copy(name = "改名后的测试赛道"))
                 scenario.onActivity { activity -> ViewModelProvider(activity)[SessionViewModel::class.java].start() }
                 awaitModel(scenario) { it.isWaitingForStart && it.selectedTrack.value?.track?.name == "改名后的测试赛道" }
+                // A complete loss of callbacks must halt timing without waiting for a new fix.
+                for (y in listOf(-5.0, 5.0)) {
+                    SystemClock.sleep(150)
+                    scenario.onActivity {
+                        ViewModelProvider(it)[SessionViewModel::class.java].onLocationData(
+                            LocationManager.LocationData(SystemClock.elapsedRealtime(), y / metres, 0.0,
+                                20f, 1f, 0.0, 0f, LocationManager.Source.PHONE_GPS))
+                    }
+                }
+                scenario.onActivity { assertTrue(ViewModelProvider(it)[SessionViewModel::class.java].timer.isRunning) }
+                awaitModel(scenario) { it.isWaitingForStart && !it.timer.isRunning && !it.hasFreshFix }
+                scenario.onActivity { assertTrue(ViewModelProvider(it)[SessionViewModel::class.java].history.value!!.isEmpty()) }
                 scenario.onActivity { activity -> ViewModelProvider(activity)[SessionViewModel::class.java].stop() }
                 db.trackDao().deleteTrackWithDetails(track)
                 scenario.onActivity { activity -> ViewModelProvider(activity)[SessionViewModel::class.java].start() }

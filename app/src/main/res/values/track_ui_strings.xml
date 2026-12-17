@@ -3,7 +3,7 @@
     <string name="track_library_subtitle">记录路线，设置过线点，开始下一次挑战。</string>
     <string name="track_library_count">已保存 %1$d 条赛道</string>
     <string name="track_empty_title">从第一条赛道开始</string>
-    <string name="track_empty_help">录制至少 100 米的轨迹，再在地图上设置起点线。保存后即可使用自动计时。</string>
+    <string name="track_empty_help">录制至少 100 米的轨迹，设置计时线并保存，即可使用自动计时。</string>
     <string name="track_list_hint">点击赛道查看路线与成绩</string>
     <string name="track_route_label">轨迹长度</string>
     <string name="track_distance_value">%1$.3f km</string>

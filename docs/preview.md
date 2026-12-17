@@ -20,11 +20,13 @@
 
 ## 录制与编辑
 
-| 轨迹录制 | 赛道编辑 |
-| --- | --- |
-| <img src="screenshots/track-recording.png" alt="赛道录制页面与地图未配置提示" width="320"> | <img src="screenshots/track-edit.png" alt="赛道改名、起终点线与固定保存操作" width="320"> |
+| 开始录制 | 本地计时线预览 | 赛道编辑 |
+| --- | --- | --- |
+| <img src="screenshots/track-recording.png" alt="GPS 录制入口和本地模式提示" width="260"> | <img src="screenshots/track-local-gates.png" alt="两段有效轨迹与生成的独立起终点线" width="260"> | <img src="screenshots/track-edit.png" alt="修改赛道名称并查看已有计时线" width="260"> |
 
-地图页面使用未注入 Maps Key 的测试构建，因此展示配置提示和本地北向轨迹示意；示意图没有道路底图，也不提供点击设线。已有赛道仍可查看、改名或进入计时。配置有效 Key 后重新构建安装即可使用底图和地图设线，完整步骤见 [Maps / GPS 接入](maps-gps-integration.md)。手机 GPS 与地图授权分别处理。
+以上截图使用未配置 Maps Key 的构建。中图展示两段合成轨迹，暂停处保留空隙，累计距离只包含录制的路段。选择「独立终点」后，绿色起点线和红色终点线分别横跨首尾路段。可重设计时线或保存后进入自动计时。
+
+本地示意图朝上为北。需要在道路底图上手动设线时，按 [Maps / GPS 接入说明](maps-gps-integration.md) 配置 Key 并重新构建安装。
 
 ## 更新预览
 

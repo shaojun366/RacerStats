@@ -30,6 +30,7 @@
             android:paddingBottom="20dp">
 
             <TextView
+                android:id="@+id/editorDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
@@ -135,6 +136,7 @@
                 android:textSize="15sp" />
 
             <TextView
+                android:id="@+id/finishHelp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="4dp"

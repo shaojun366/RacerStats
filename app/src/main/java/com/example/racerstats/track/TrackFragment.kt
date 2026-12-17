@@ -13,6 +13,8 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.racerstats.location.PermissionManager
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.racerstats.R
 import com.example.racerstats.databinding.FragmentTrackBinding
 import com.example.racerstats.track.model.GpsPoint
@@ -21,6 +23,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.example.racerstats.maps.MapSupport
+import com.example.racerstats.maps.addTrackPolylines
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
@@ -28,6 +31,7 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -42,7 +46,7 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
     private val permissions = PermissionManager(this)
     private var map: GoogleMap? = null
     private var mapsConfigured = false
-    private var currentTrackPolyline: Polyline? = null
+    private val currentTrackPolylines = mutableListOf<Polyline>()
     private var startLineMarkerPrimary: Marker? = null
     private var startLineMarkerSecondary: Marker? = null
     private var startLinePreviewMarker: Marker? = null
@@ -65,7 +69,7 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
         super.onViewCreated(view, savedInstanceState)
 
         mapsConfigured = MapSupport.bind(this, R.id.map, binding.mapStatus, binding.routePreview, this)
-        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.toolbar.setNavigationOnClickListener { requestExit() }
         setupUI()
         observeViewModel()
     }
@@ -81,8 +85,10 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
                         } else if (_binding != null) showSnackbar(getString(R.string.recording_gps_required))
                     }
                 }
-                is TrackRecorder.RecordingState.Recording -> showSaveTrackDialog()
-                is TrackRecorder.RecordingState.Paused -> showSaveTrackDialog()
+                is TrackRecorder.RecordingState.Recording, is TrackRecorder.RecordingState.Paused -> {
+                    if (!mapsConfigured && !viewModel.linePreviewState.value.generated) showGateOptions()
+                    else showSaveTrackDialog()
+                }
             }
         }
 
@@ -91,13 +97,14 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
                 is TrackRecorder.RecordingState.Recording -> viewModel.pauseRecording()
                 is TrackRecorder.RecordingState.Paused -> permissions.checkAndRequestPermissions { granted ->
                     if (granted && _binding != null) viewModel.resumeRecording()
+                    else if (_binding != null) showSnackbar(getString(R.string.recording_gps_required))
                 }
                 else -> {}
             }
         }
 
         binding.btnSetLine.setOnClickListener {
-            viewModel.toggleLineSettingMode()
+            if (mapsConfigured) viewModel.toggleLineSettingMode() else showGateOptions()
         }
 
         // 宽容度设置按钮
@@ -148,15 +155,18 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.linePreviewState.collectLatest { state ->
                 renderLinePreview(state)
+                updateUI(viewModel.recordingState.value)
             }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.events.collectLatest { event ->
-                when (event) {
-                    is TrackEditEvent.NavigateBack -> findNavController().popBackStack()
-                    is TrackEditEvent.ShowError -> showSnackbar(getString(event.messageRes, *event.formatArgs))
-                    is TrackEditEvent.ShowMessage -> showSnackbar(getString(event.messageRes, *event.formatArgs))
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.events.collect { event ->
+                    when (event) {
+                        is TrackEditEvent.NavigateBack -> findNavController().popBackStack()
+                        is TrackEditEvent.ShowError -> showSnackbar(getString(event.messageRes, *event.formatArgs))
+                        is TrackEditEvent.ShowMessage -> showSnackbar(getString(event.messageRes, *event.formatArgs))
+                    }
                 }
             }
         }
@@ -165,63 +175,63 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
     private fun updateUI(state: TrackRecorder.RecordingState) {
         binding.btnStartFinish.isEnabled = !viewModel.isSaving.value
         binding.btnPause.isEnabled = !viewModel.isSaving.value
-        binding.btnSetLine.isEnabled = map != null && state !is TrackRecorder.RecordingState.Idle && !viewModel.isSaving.value
+        val lines = viewModel.linePreviewState.value
+        val active = state !is TrackRecorder.RecordingState.Idle
+        binding.btnSetLine.isEnabled = (map != null || lines.generated) && active && !viewModel.isSaving.value
+        binding.btnSetLine.visibility = if (mapsConfigured || lines.generated) View.VISIBLE else View.GONE
         binding.btnTolerance.isEnabled = !viewModel.isSaving.value
-        // 操作区固定在底部
-        binding.actionsContainer.visibility = View.VISIBLE
-        binding.btnStartFinish.visibility = View.VISIBLE
+        if (!mapsConfigured) {
+            binding.btnSetLine.setText(R.string.recording_regenerate)
+            binding.lineInstructions.setText(if (lines.generated) R.string.recording_preview_help else R.string.recording_without_maps)
+        }
 
         when (state) {
             is TrackRecorder.RecordingState.Idle -> {
                 binding.btnStartFinish.setText(R.string.start_recording)
                 binding.btnPause.visibility = View.GONE
-                binding.btnSetLine.visibility = View.VISIBLE
                 binding.recordingState.setText(R.string.recording_ready)
-                updateTrackStats(0.0, 0)
+                updateTrackStats(0.0)
             }
             is TrackRecorder.RecordingState.Recording -> {
                 binding.btnStartFinish.setText(R.string.recording_save)
                 binding.btnPause.visibility = View.VISIBLE
                 binding.btnPause.setText(R.string.pause)
-                binding.recordingState.setText(R.string.recording_active)
-                binding.btnSetLine.visibility = View.VISIBLE
-                updateTrackStats(state.distance, state.pointCount)
+                binding.recordingState.setText(if (state.pointCount == 0) R.string.recording_waiting else R.string.recording_active)
+                updateTrackStats(state.distance)
             }
             is TrackRecorder.RecordingState.Paused -> {
                 binding.btnStartFinish.setText(R.string.recording_save)
                 binding.btnPause.visibility = View.VISIBLE
                 binding.btnPause.setText(R.string.resume)
-                binding.recordingState.setText(R.string.recording_paused)
-                binding.btnSetLine.visibility = View.VISIBLE
-                updateTrackStats(state.distance, state.pointCount)
+                binding.recordingState.setText(when {
+                    !lines.generated -> R.string.recording_paused
+                    lines.finishLine == null -> R.string.recording_preview_closed
+                    else -> R.string.recording_preview_open
+                })
+                updateTrackStats(state.distance)
             }
         }
+        if (active && !mapsConfigured && !lines.generated) binding.btnStartFinish.setText(R.string.recording_generate)
         if (viewModel.isSaving.value) binding.btnStartFinish.setText(R.string.recording_saving)
     }
 
-    private fun updateTrackStats(distance: Double, pointCount: Int) {
+    private fun updateTrackStats(distance: Double) {
         binding.tvDistance.text = getString(R.string.recording_distance_value, distance / 1000)
-        binding.tvPointCount.text = getString(R.string.recording_points, pointCount)
     }
 
     private fun updateTrackDisplay(points: List<GpsPoint>) {
+        updatePointCount(points)
         val lines = viewModel.linePreviewState.value
         binding.routePreview.setRoute(points, lines.startLine, lines.finishLine)
+        currentTrackPolylines.forEach { it.remove() }
+        currentTrackPolylines.clear()
         if (points.isEmpty()) {
-            currentTrackPolyline?.remove()
-            currentTrackPolyline = null
             return
         }
+        map?.addTrackPolylines(points, ContextCompat.getColor(requireContext(), R.color.track_line))
+            ?.let(currentTrackPolylines::addAll)
 
-        val polylineOptions = PolylineOptions()
-            .addAll(points.map { LatLng(it.latitude, it.longitude) })
-            .color(ContextCompat.getColor(requireContext(), R.color.track_line))
-            .width(8f)
-
-        currentTrackPolyline?.remove()
-        currentTrackPolyline = map?.addPolyline(polylineOptions)
-
-        // 移动摄像头到最新点
+        if (viewModel.lineSettingState.value != TrackViewModel.LineSettingState.NotSetting) return
         val lastPoint = points.last()
         map?.animateCamera(CameraUpdateFactory.newLatLngZoom(
             LatLng(lastPoint.latitude, lastPoint.longitude),
@@ -308,13 +318,14 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
     }
 
     private fun updateLineSettingUI(state: TrackViewModel.LineSettingState) {
+        if (!mapsConfigured) return
         when (state) {
             is TrackViewModel.LineSettingState.SettingStartLine -> {
-                binding.btnSetLine.setText(R.string.setting_start_line)
+                binding.btnSetLine.setText(R.string.cancel)
                 showLineSettingInstructions(R.string.tap_to_set_start_line)
             }
             is TrackViewModel.LineSettingState.SettingFinishLine -> {
-                binding.btnSetLine.setText(R.string.setting_finish_line)
+                binding.btnSetLine.setText(R.string.recording_finish_optional)
                 showLineSettingInstructions(R.string.tap_to_set_finish_line)
             }
             is TrackViewModel.LineSettingState.NotSetting -> {
@@ -368,7 +379,71 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
         map?.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 15f))
     }
 
+    private fun updatePointCount(points: List<GpsPoint>) {
+        val segments = points.count { it.startsNewSegment }
+        binding.toleranceRow.visibility = if (segments > 1) View.GONE else View.VISIBLE
+        binding.recordingSubtitle.setText(when {
+            segments > 1 -> R.string.recording_gap_subtitle
+            mapsConfigured -> R.string.recording_subtitle
+            else -> R.string.recording_local_subtitle
+        })
+        binding.tvPointCount.text = if (segments > 1) getString(R.string.recording_segments, points.size, segments)
+            else getString(R.string.recording_points, points.size)
+    }
+
+    internal fun requestExit() {
+        if (viewModel.isSaving.value || !isAdded) return
+        if (viewModel.recordingState.value is TrackRecorder.RecordingState.Idle) {
+            findNavController().navigateUp()
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.recording_discard_title)
+            .setMessage(R.string.recording_discard_message)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.recording_discard) { _, _ ->
+                viewModel.pauseRecording()
+                findNavController().navigateUp()
+            }.show()
+    }
+
+    private fun hasMinimumDistance(): Boolean {
+        val distance = when (val state = viewModel.recordingState.value) {
+            is TrackRecorder.RecordingState.Paused -> state.distance
+            is TrackRecorder.RecordingState.Recording -> state.distance
+            else -> 0.0
+        }
+        if (distance >= 100.0) return true
+        showSnackbar(getString(R.string.recording_too_short, distance.toInt()))
+        return false
+    }
+
+    private fun showGateOptions() {
+        if (!hasMinimumDistance()) return
+        fun generate(separate: Boolean) {
+            viewModel.pauseRecording()
+            viewModel.suggestGates(separate)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.recording_gate_title)
+            .setMessage(R.string.recording_gate_message)
+            .setNeutralButton(R.string.recording_gate_closed) { _, _ -> generate(false) }
+            .setPositiveButton(R.string.recording_gate_open) { _, _ -> generate(true) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun showSaveTrackDialog() {
+        if (!hasMinimumDistance()) return
+        val preview = viewModel.linePreviewState.value
+        if (preview.startLine == null || preview.startPointPreview != null) {
+            showSnackbar(getString(R.string.error_start_line_not_set))
+            return
+        }
+        if (preview.finishPointPreview != null) {
+            showSnackbar(getString(R.string.error_finish_line_not_set))
+            return
+        }
         SaveTrackDialog().show(childFragmentManager, "save_track_dialog")
     }
 
@@ -382,7 +457,7 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
     }
 
     private fun hideLineSettingInstructions() {
-        binding.lineInstructions.setText(if (mapsConfigured) R.string.recording_help else R.string.recording_without_maps)
+        binding.lineInstructions.setText(R.string.recording_help)
         binding.lineInstructions.setTextColor(ContextCompat.getColor(requireContext(), R.color.muted))
     }
 
@@ -439,7 +514,7 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
         map?.setOnMapClickListener(null)
         clearStartLineGraphics()
         clearFinishLineGraphics()
-        currentTrackPolyline = null
+        currentTrackPolylines.clear()
         map = null
         super.onDestroyView()
         _binding = null

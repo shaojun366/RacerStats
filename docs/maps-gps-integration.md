@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 地图底图、在地图上设置起终点 | Google Maps SDK for Android / `SupportMapFragment` | 需要 |
 | 本地轨迹和起终点示意 | 无 Key 时由 `TrackRouteView` 绘制 | 不需要 |
+| 根据轨迹生成计时线并保存赛道 | `RecordedGates` 和本地 Room 数据库 | 不需要 |
 | 手机位置、速度与卫星状态 | Android `LocationManager.GPS_PROVIDER` / `GnssStatus` | 不需要 |
 | 手动计时、已有赛道自动计时 | 本地 `SessionViewModel` 与 `timing/` | 不需要 |
 | Dragy 外接接收器 | 保留的 BLE 协议示例，尚未验证 | 与 Maps Key 无关 |
@@ -66,7 +67,11 @@ manifestPlaceholders["MAPS_API_KEY"] = providers.gradleProperty("MAPS_API_KEY")
 - Key 在构建时注入；修改配置后需要重新构建、安装 APK，单纯重启旧 APK 不会更新 Key。
 - 未配置 Key 可完成构建；CI 默认采用此模式，不验证真实地图授权。
 
-[`MapSupport.kt`](../app/src/main/java/com/example/racerstats/maps/MapSupport.kt) 检测到未配置 Key 时不会初始化 Google Maps，而是显示接入提示与本地北向轨迹示意。详情和编辑页仍可查看已保存路线，编辑页仍能改名；录制页可采集 GPS，但设置起终点线需要地图，因此新赛道仍需接好地图才能完整保存。本地示意没有道路底图，不提供点击设线功能。
+[`MapSupport.kt`](../app/src/main/java/com/example/racerstats/maps/MapSupport.kt) 检测到未配置 Key 时跳过 Google Maps 初始化，显示本地北向轨迹示意。详情和编辑页可查看已保存路线，编辑页仍能改名。手动选点和调整已有计时线需要配置底图。
+
+在本地模式下，录满 100 米后点击「生成计时线」。选择赛道类型后录制会暂停。[`RecordedGates.kt`](../app/src/main/java/com/example/racerstats/track/RecordedGates.kt) 从首个有行驶轨迹的分段起点向后寻找相距至少 10 米的参考点，按垂直于该方向的方位向两侧各延伸 12 米。闭合赛道共用起点线。独立终点按末段反向取点，要求首尾相距至少 10 米。计算方向时不会跨越断点。
+
+预览中绿色为起点，红色为独立终点。首尾急弯或 GPS 漂移会影响方向，建议在直道上开始和结束录制。点「重设计时线」可更改类型，点「继续」会清除已生成的线，延长轨迹后需重新生成。点「保存赛道」并输入名称才会写入本地数据库。
 
 这里检查的是 Key 是否填写，不是授权是否有效：填写错误、受限规则不匹配或网络不可用时，仍需按下文排错。
 
@@ -107,7 +112,12 @@ Android GPS_PROVIDER
 
 自动计时还会检查样本新鲜度、精度、速度、方向和断点。当前有效过线精度要求为 `0 < accuracy ≤ 20 m`；超过 3 秒的定位断点会中断未完成圈。完整阈值与边界见[自动计时说明](automatic-timing.md)。
 
-录制页的**匹配容差**传给 `TrackManager.saveTrack → findMatchingTrack → TrackMatcher.calculateSimilarity`，用于保存时识别相似路线。达到相似度要求时，会更新已有赛道的名称、路线和起终点，保留其赛道 ID；否则创建新赛道。它不是 GPS 精度设置，也不是自动计时的过线半径。
+### 录制、分段与匹配
+
+- [`TrackRecorder.kt`](../app/src/main/java/com/example/racerstats/track/TrackRecorder.kt) 按单调时间丢弃开始或继续之前的缓存点、重复和乱序点、早于接收时刻超过 5 秒或超前超过 100 毫秒的点。精度要求为 `0 < accuracy ≤ 20 m`。定位间隔超过 3 秒、精度不合格、异常速度或超过 120 m/s 的位置跳变都会打断连续轨迹。
+- 暂停或中断后的第一个有效点开启新段。段内速度低于 0.5 m/s 或距最近保留点不足 0.5 米的点不累计。保存时先按段累计原始有效距离，再独立简化每一段。100 米门槛和保存的里程都使用简化前的距离。
+- 录制页的「匹配容差」只用于 `TrackManager.saveTrack → findMatchingTrack → TrackMatcher.calculateSimilarity`。只有两条连续路线简化后均至少有 10 个点才参与匹配。使用离散 Fréchet 距离按行驶顺序比较，反向行驶或改变路线顺序通常会另存。相似度为 `1 / (1 + 距离 / 容差)`，默认门槛为 0.95。例如选择 40 米容差时，实际可匹配的距离约为 2.1 米。命中后更新已有赛道名称、路线和起终点，保留赛道 ID。分段路线始终另存。
+- Room 从版本 1 升级到 2 时，为 `track_points` 增加 `startsNewSegment`，默认值为 0。旧数据保留原有里程，按连续轨迹显示。历史记录没有可供回推的暂停信息。
 
 ### 生命周期与数据保存
 

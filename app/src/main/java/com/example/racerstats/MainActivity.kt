@@ -9,6 +9,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.navigation.fragment.NavHostFragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.example.racerstats.track.TrackFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -38,7 +39,13 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val host = supportFragmentManager.fragments.filterIsInstance<NavHostFragment>().firstOrNull()
-                if (pager.currentItem == 1 && host?.navController?.popBackStack() == true) return
+                val recording = host?.childFragmentManager?.primaryNavigationFragment as? TrackFragment
+                if (pager.currentItem == 1 && recording != null) {
+                    recording.requestExit()
+                    return
+                }
+                if (pager.currentItem == 1 && host?.navController?.previousBackStackEntry != null &&
+                    host.navController.popBackStack()) return
                 if (pager.currentItem != 0) pager.setCurrentItem(0, false) else finish()
             }
         })

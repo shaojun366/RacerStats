@@ -8,12 +8,17 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
+import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.NavHostFragment
+import androidx.test.filters.SdkSuppress
 import androidx.recyclerview.widget.RecyclerView
-import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.racerstats.maps.MapSupport
+import com.example.racerstats.location.LocationManager
+import com.example.racerstats.track.TrackFragment
+import com.example.racerstats.track.TrackViewModel
 import com.example.racerstats.timing.gpsDistance
 import com.example.racerstats.track.db.RacerStatsDatabase
 import com.example.racerstats.track.model.GpsPoint
@@ -24,6 +29,8 @@ import com.example.racerstats.track.ui.TrackListAdapter
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import org.junit.Assume.assumeFalse
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,10 +40,82 @@ import java.util.UUID
 /** Exercises the real navigation, persisted Room data and optional Maps configuration. */
 @RunWith(AndroidJUnit4::class)
 class TrackUiIntegrationTest {
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun localGatePreviewSurvivesRotationAndSavesDisconnectedRoute(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assumeFalse(MapSupport.isConfigured(context))
+        val name = "Local test ${UUID.randomUUID()}"
+        val db = RacerStatsDatabase.open(context)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_track }
+                awaitUi(scenario, "Library not ready") { it.findViewById<View>(R.id.fabAddTrack)?.isShown == true }
+                scenario.onActivity { it.findViewById<View>(R.id.fabAddTrack).performClick() }
+                awaitUi(scenario, "Recording not ready") { it.findViewById<View>(R.id.btnStartFinish)?.isShown == true }
+                scenario.onActivity { activity ->
+                    val host = activity.supportFragmentManager.fragments.filterIsInstance<NavHostFragment>().single()
+                    val fragment = host.childFragmentManager.primaryNavigationFragment as TrackFragment
+                    val recorder = ViewModelProvider(fragment)[TrackViewModel::class.java].trackRecorder
+                    val metres = 111194.92664455873
+                    val path = listOf(0 to 0, 36 to 0, 60 to 8, 78 to 28, 80 to 53, 72 to 72,
+                        52 to 89, 47 to 109, 55 to 124, 76 to 131, 102 to 130, 128 to 118,
+                        149 to 95, 155 to 66, 170 to 48, 192 to 44, 215 to 44)
+                    recorder.startRecording()
+                    path.forEachIndexed { index, (x, y) ->
+                        val time = 1_000L * (index + 1)
+                        if (index == 6) {
+                            recorder.pauseRecording()
+                            recorder.resumeRecording(time)
+                        }
+                        assertTrue(recorder.addLocation(LocationManager.LocationData(time, y / metres,
+                            x / metres, 22f, 1f, 0.0, 0f, LocationManager.Source.PHONE_GPS), time))
+                    }
+                }
+                awaitUi(scenario, "Gate generation was unavailable") {
+                    it.findViewById<TextView>(R.id.btnStartFinish).text.toString() == context.getString(R.string.recording_generate)
+                }
+                scenario.onActivity { it.findViewById<View>(R.id.btnStartFinish).performClick() }
+                clickDialogPositiveButton(scenario)
+                scenario.recreate()
+                awaitUi(scenario, "Preview was lost after recreation") {
+                    it.findViewById<TextView>(R.id.recordingState)?.text == context.getString(R.string.recording_preview_open)
+                }
+                scenario.onActivity {
+                    assertEquals(context.getString(R.string.recording_segments, 17, 2), it.findViewById<TextView>(R.id.tvPointCount).text)
+                    assertActionOnScreen(it, R.id.btnStartFinish)
+                    assertActionOnScreen(it, R.id.btnSetLine)
+                }
+                capturePreview("track-local-gates.png")
+                scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                awaitUi(scenario, "Back did not protect the unsaved route") {
+                    android.view.inspector.WindowInspector.getGlobalWindowViews()
+                        .mapNotNull { window -> window.findViewById<View>(android.R.id.button2) }
+                        .firstOrNull { button -> button.isShown }?.performClick() == true
+                }
+                scenario.onActivity { it.findViewById<View>(R.id.btnStartFinish).performClick() }
+                awaitUi(scenario, "Save dialog missing") {
+                    val field = android.view.inspector.WindowInspector.getGlobalWindowViews()
+                        .mapNotNull { window -> window.findViewById<EditText>(R.id.etTrackName) }
+                        .firstOrNull { input -> input.isShown }
+                    field?.setText(name)
+                    field != null
+                }
+                clickDialogPositiveButton(scenario)
+                awaitUi(scenario, "Save did not return to library") { it.findViewById<View>(R.id.fabAddTrack)?.isShown == true }
+                val saved = db.trackDao().getAllTracks().first().single { it.name == name }
+                assertEquals(2, db.trackDao().getTrackPoints(saved.id).count { it.startsNewSegment })
+                assertNotNull(db.trackDao().getTrackLine(saved.id)?.finishPoint1Lat)
+            }
+        } finally {
+            db.trackDao().getAllTracks().first().filter { it.name == name }.forEach { db.trackDao().deleteTrackWithDetails(it) }
+            db.close()
+        }
+    }
+
     @Test fun editingSurvivesRotationRefreshesDetailsAndDeletionCompletesBeforeReturning(): Unit = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        val db = Room.databaseBuilder(context, RacerStatsDatabase::class.java, "racerstats.db").build()
+        val db = RacerStatsDatabase.open(context)
         val id = UUID.randomUUID().toString()
         val metresPerDegree = 111194.92664455873
         // Synthetic course near (0, 0); never use a person's actual location in repository previews.
@@ -154,7 +233,9 @@ class TrackUiIntegrationTest {
                         assertFalse(activity.findViewById<View>(R.id.btnSetLine).isEnabled)
                     }
                 }
-                SystemClock.sleep(2_000) // Allow the earlier save confirmation to disappear.
+                awaitUi(scenario, "Earlier confirmation still visible") {
+                    it.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.isShown != true
+                }
                 capturePreview("track-recording.png")
             }
         } finally {
@@ -186,7 +267,7 @@ class TrackUiIntegrationTest {
         // Locate the app's actual dialog window without depending on accessibility snapshot timing.
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             var clicked = false
-            awaitUi(scenario, "Delete confirmation button was not available") {
+            awaitUi(scenario, "Dialog confirmation button was not available") {
                 val button = android.view.inspector.WindowInspector.getGlobalWindowViews()
                     .mapNotNull { window -> window.findViewById<android.widget.Button>(android.R.id.button1) }
                     .firstOrNull { it.isShown && it.isEnabled }
@@ -210,7 +291,7 @@ class TrackUiIntegrationTest {
             root?.recycle()
             if (!clicked) SystemClock.sleep(30)
         }
-        assertTrue("Delete confirmation button was not available", clicked)
+        assertTrue("Dialog confirmation button was not available", clicked)
     }
 
     private fun capturePreview(name: String) {

@@ -21,6 +21,7 @@ import com.example.racerstats.track.model.TrackDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -50,6 +51,7 @@ class SessionViewModel @Inject constructor(
     private var selectionJob: Job? = null
     private var selectionSequence = 0
     private var automaticTimer: AutomaticLapTimer? = null
+    private var fixTimeout: Job? = null
     private var automaticArmed = false
     private var automaticPaused = false
     private var armedAt = 0L
@@ -66,7 +68,8 @@ class SessionViewModel @Inject constructor(
         private set
     var gpsAccuracy: Float? = null
         private set
-    val hasFreshFix: Boolean get() = lastFixAt > 0 && SystemClock.elapsedRealtime() - lastFixAt < 5_000
+    val hasFreshFix: Boolean get() = lastFixAt > 0 && SystemClock.elapsedRealtime() - lastFixAt <=
+        if (isAutomatic) AutomaticLapTimer.MAX_FIX_GAP_MS else 5_000L
     val isAutomatic: Boolean get() = _selectedTrack.value != null
     val isSessionActive: Boolean get() = automaticArmed || automaticPaused || timer.isRunning || timer.isPaused
     val isPaused: Boolean get() = if (isAutomatic) automaticPaused else timer.isPaused
@@ -170,6 +173,7 @@ class SessionViewModel @Inject constructor(
             if (!automaticArmed) return
             automaticArmed = false
             automaticPaused = true
+            fixTimeout?.cancel()
             automaticTimer?.reset()
             timer.reset()
             comparison = null
@@ -209,7 +213,8 @@ class SessionViewModel @Inject constructor(
         lastFixAt = data.timestamp
         gpsAccuracy = data.accuracy.takeIf { it.isFinite() && it > 0 }
         if (isAutomatic) {
-            if (!automaticArmed || data.timestamp < armedAt) return
+            if (!automaticArmed || data.timestamp < armedAt ||
+                receivedAt - data.timestamp > AutomaticLapTimer.MAX_FIX_GAP_MS) return
             processAutomaticFix(data)
             return
         }
@@ -245,18 +250,40 @@ class SessionViewModel @Inject constructor(
                     } else timer.reset()
                     comparison = null
                 }
-                AutomaticTimingEvent.Invalidated -> {
-                    timer.reset()
-                    comparison = null
-                    _notice.value = "GPS 质量不足或定位中断，本圈未记成绩；请重新通过起点"
-                }
+                AutomaticTimingEvent.Invalidated -> invalidateAutomaticLap()
             }
         }
         if (fix.isUsable && engine.isTiming) {
+            watchForSignalLoss(engine)
             maxSpeedKmh = maxOf(maxSpeedKmh, speedKmh)
             comparison = lapManager.updateCurrentLap(data.timestamp, engine.currentLapDistance,
                 data.speed, data.latitude, data.longitude)
+        } else fixTimeout?.cancel()
+    }
+
+    // If the receiver goes completely silent there is no next fix to invalidate this lap.
+    private fun watchForSignalLoss(engine: AutomaticLapTimer) {
+        if (fixTimeout?.isActive == true) return
+        fixTimeout = viewModelScope.launch {
+            while (automaticArmed && engine === automaticTimer && engine.isTiming) {
+                val lastFix = lastTimestamp ?: break
+                val remaining = lastFix + AutomaticLapTimer.MAX_FIX_GAP_MS + 1 - SystemClock.elapsedRealtime()
+                if (remaining > 0) {
+                    delay(remaining)
+                } else {
+                    engine.reset()
+                    armedAt = SystemClock.elapsedRealtime()
+                    invalidateAutomaticLap()
+                    break
+                }
+            }
         }
+    }
+
+    private fun invalidateAutomaticLap() {
+        timer.reset()
+        comparison = null
+        _notice.value = "GPS 质量不足或定位中断，本圈未记成绩。请重新通过起点"
     }
 
     private fun saveLap(duration: Long, automatic: Boolean) {
@@ -275,6 +302,7 @@ class SessionViewModel @Inject constructor(
 
     fun stop() {
         cancelSelection()
+        fixTimeout?.cancel()
         timer.stop()
         automaticTimer = null
         automaticArmed = false

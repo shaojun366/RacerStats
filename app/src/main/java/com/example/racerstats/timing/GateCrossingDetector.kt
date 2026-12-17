@@ -29,10 +29,7 @@ class GateCrossingDetector(private val line: Pair<GpsPoint, GpsPoint>) {
     private var lastCrossing: Long? = null
 
     init {
-        require(listOf(line.first, line.second).all {
-            it.latitude.isFinite() && it.longitude.isFinite() &&
-                it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0
-        } && length in 2.0..500.0) { "起终点线长度需要在 2 到 500 米之间" }
+        require(isValidGate(line)) { "起终点线长度需要在 2 到 500 米之间" }
     }
 
     fun reset() {
@@ -89,6 +86,10 @@ class GateCrossingDetector(private val line: Pair<GpsPoint, GpsPoint>) {
             Math.toRadians(point.latitude - origin.latitude) * 6_371_000
     }
 }
+
+internal fun isValidGate(line: Pair<GpsPoint, GpsPoint>): Boolean =
+    listOf(line.first, line.second).all { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 } &&
+        gpsDistance(line.first, line.second) in 2.0..500.0
 
 internal fun gpsDistance(a: GpsPoint, b: GpsPoint): Double {
     val latitudeDelta = Math.toRadians(b.latitude - a.latitude)
