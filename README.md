@@ -1,10 +1,10 @@
 # RacerStats
 
-原生 Android 赛道计时应用：用手机 GPS 记录路线，按起终点自动记圈，在实时仪表盘和赛道历史中查看成绩。
+原生 Android 赛道计时应用：用手机 GPS 记录路线，按起终点自动记圈，在实时仪表盘和赛道历史中查看成绩。可通过 ELM327 查看 2015 款 Maserati Ghibli 的车况。
 
 Kotlin · XML / ViewBinding · ViewModel · Room · Hilt · Google Maps
 
-[Maps / GPS 接入](docs/maps-gps-integration.md) · [完整界面预览](docs/preview.md) · [自动计时规则](docs/automatic-timing.md) · [构建检查](https://github.com/shaojun366/RacerStats/actions/workflows/android.yml)
+[ELM327 车况](docs/ghibli-elm327.md) · [Maps / GPS 接入](docs/maps-gps-integration.md) · [完整界面预览](docs/preview.md) · [自动计时规则](docs/automatic-timing.md) · [构建检查](https://github.com/shaojun366/RacerStats/actions/workflows/android.yml)
 
 ## 界面预览
 
@@ -17,6 +17,7 @@ Kotlin · XML / ViewBinding · ViewModel · Room · Hilt · Google Maps
 ## 已实现
 
 - **自动与手动计时**：选择已保存赛道后自动检测过线；闭合赛道连续记圈，独立起终点按次记录。也可使用手动开始、暂停、过线与结束。
+- **Ghibli 车况**　支持经典蓝牙、BLE 和 Wi-Fi 适配器。紫黑与荧光绿仪表可横竖屏切换，显示车速、转速、估算增压、节气门、三项温度和电压。具体项目以车辆返回的数据为准，可离线演示。
 - **实时仪表盘**：显示当前圈、Delta、预测用时、GPS 速度、最高速度、实际更新频率、卫星与定位精度。没有有效参考圈时显示占位符。
 - **赛道录制与管理** 支持分段录制、保存、查看、编辑与删除。暂停和定位中断期间不连线、不计里程。未配置底图时可根据 GPS 轨迹生成计时线并预览。
 - **成绩回顾**：保存最近 500 条成绩，按赛道或手动模式筛选；各赛道独立计算最佳成绩，筛选后的清空仅影响当前范围。
@@ -50,6 +51,10 @@ MAPS_API_KEY=your_key_here
 
 ## 使用流程
 
+**查看车况**　进入「车况」点击「演示」，或停车后点击「连接 ELM327」。经典蓝牙先在系统配对，BLE 在页内搜索，Wi-Fi 先连接适配器热点。详见[连接与数据说明](docs/ghibli-elm327.md)。
+
+**赛道计时**
+
 1. 在“赛道”页进入录制，授予精确位置权限并开启系统定位。开始录制后行进至少 100 米。
 2. 在本地轨迹模式点击「生成计时线」，选择「闭合赛道」或「独立终点」。核对预览中绿色起点线和可选的红色终点线，再点击「保存赛道」。继续录制后需重新生成。已配置底图时，在地图上依次点选道路两侧设置计时线。
 3. 从赛道详情进入计时，或在“实时”页选择赛道，点击“启用自动计时”。首次通过起点后开始，以首次通过方向为准。
@@ -76,6 +81,7 @@ GitHub Actions 执行单元测试、Lint、APK 构建和 Git 全历史密钥扫�
 | 代码入口 | 职责 |
 | --- | --- |
 | [`SessionViewModel.kt`](app/src/main/java/com/example/racerstats/SessionViewModel.kt) | 会话、GPS 样本处理与圈速历史 |
+| [`obd/`](app/src/main/java/com/example/racerstats/obd) | ELM327 通信、传感器探测与车况仪表 |
 | [`timing/`](app/src/main/java/com/example/racerstats/timing) | 单调时钟、过线判定与参考圈 |
 | [`location/`](app/src/main/java/com/example/racerstats/location) | 系统 GPS、GNSS 状态与权限 |
 | [`maps/`](app/src/main/java/com/example/racerstats/maps) | 地图配置提示与无 Key 时的本地轨迹示意 |
@@ -84,6 +90,7 @@ GitHub Actions 执行单元测试、Lint、APK 构建和 Git 全历史密钥扫�
 ## 当前边界
 
 - 自动计时已通过合成轨迹和模拟器验证；真实精度、丢星表现和功耗仍需真机 / 实车测试。毫秒格式与插值结果不代表手机具备毫秒级定位精度。
+- ELM327 通过虚拟蓝牙与本地 TCP 应答器验证，尚未经过实车验证。仅使用标准 OBD-II 当前数据，未接入厂商私有诊断协议。
 - 手机 GPS 流程不依赖蓝牙。Dragy 解析保留为协议示例，尚未完成真实设备协议验证与接入。
 - 当前没有后台定位服务、圈速趋势图或数据导出，也没有自建云端同步服务。
 - 历史公开密钥和构建产物已做仓库清理；曾公开的密钥仍需在服务商控制台撤销或轮换，见[安全清理记录](docs/security-cleanup.md)。

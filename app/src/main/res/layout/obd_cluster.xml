@@ -1,0 +1,60 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/ObdCaption" android:text="@string/obd_vehicle"
+                android:layout_width="match_parent" android:layout_height="17dp" android:maxLines="1"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp"
+                android:letterSpacing="0.14" android:textColor="@color/obd_violet"
+                android:fontFamily="sans-serif-medium" />
+            <TextView style="@style/ObdCaption" android:text="@string/obd_model"
+                android:layout_width="match_parent" android:layout_height="34dp" android:maxLines="1"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="29sp"
+                android:textColor="@color/text" android:textStyle="bold|italic"
+                android:fontFamily="sans-serif-black" android:includeFontPadding="false" />
+        </LinearLayout>
+        <TextView android:id="@+id/obdStatus" style="@style/ObdCaption"
+            android:text="@string/obd_idle" android:background="@drawable/obd_tile"
+            android:paddingHorizontal="12dp" android:paddingVertical="7dp"
+            android:textStyle="bold" android:accessibilityLiveRegion="polite" />
+        <ImageButton android:id="@+id/obdInfo" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_info"
+            android:contentDescription="@string/obd_details" app:tint="@color/obd_muted" />
+    </LinearLayout>
+    <com.example.racerstats.obd.TachometerView android:id="@+id/tach"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:baselineAligned="false"
+            android:paddingHorizontal="18dp" android:paddingTop="62dp" android:paddingBottom="14dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/obdSpeed" style="@style/ObdNumber"
+                    android:textColor="@color/obd_green" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView style="@style/ObdCaption" android:text="@string/obd_speed" />
+                    <TextView style="@style/ObdCaption" android:text="@string/obd_speed_unit"
+                        android:layout_marginStart="8dp" android:textColor="@color/obd_green"
+                        android:fontFamily="monospace" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1.15" android:orientation="vertical">
+                <TextView android:id="@+id/obdRpm" style="@style/ObdNumber"
+                    android:gravity="end|center_vertical" android:paddingHorizontal="4dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="end|center_vertical">
+                    <TextView style="@style/ObdCaption" android:text="@string/obd_rpm" />
+                    <TextView style="@style/ObdCaption" android:text="@string/obd_rpm_unit"
+                        android:layout_marginStart="8dp" android:textColor="@color/obd_violet"
+                        android:fontFamily="monospace" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </com.example.racerstats.obd.TachometerView>
+</LinearLayout>

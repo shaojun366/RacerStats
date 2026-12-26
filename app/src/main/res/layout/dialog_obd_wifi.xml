@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="12dp">
+    <TextView style="@style/ObdCaption" android:textSize="14sp" android:text="@string/obd_wifi_hint" />
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:hint="@string/obd_ip">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/obdIp"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLength="15" android:inputType="numberDecimal" android:digits="0123456789."
+            android:importantForAutofill="no" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:hint="@string/obd_port">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/obdPort"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLength="5" android:inputType="number" android:importantForAutofill="no" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <TextView android:id="@+id/obdAddressError" style="@style/ObdCaption"
+        android:visibility="gone" android:text="@string/obd_invalid_address"
+        android:textColor="@color/bad" android:accessibilityLiveRegion="polite" />
+</LinearLayout>

@@ -2,4 +2,5 @@
     <item android:id="@+id/nav_live" android:icon="@drawable/ic_live" android:title="实时" />
     <item android:id="@+id/nav_track" android:icon="@drawable/ic_track" android:title="赛道" />
     <item android:id="@+id/nav_review" android:icon="@drawable/ic_review" android:title="回顾" />
+    <item android:id="@+id/nav_obd" android:icon="@drawable/ic_obd" android:title="@string/obd_title" />
 </menu>

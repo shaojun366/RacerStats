@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:paddingHorizontal="16dp" android:clipToPadding="false" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="6dp">
+            <include android:id="@+id/cluster" layout="@layout/obd_cluster" />
+            <include android:id="@+id/metrics" layout="@layout/obd_metrics" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <TextView android:id="@+id/obdHint" style="@style/ObdCaption"
+        android:layout_width="match_parent" android:gravity="center"
+        android:paddingHorizontal="16dp" android:paddingVertical="6dp" android:text="@string/obd_hint" />
+    <include android:id="@+id/actions" layout="@layout/obd_actions"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp" android:layout_marginBottom="10dp" />
+</LinearLayout>

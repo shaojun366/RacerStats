@@ -1,0 +1,122 @@
+<resources>
+    <color name="obd_background">#0E0C17</color>
+    <color name="obd_panel">#1B1829</color>
+    <color name="obd_line">#3A334D</color>
+    <color name="obd_muted">#BAB3CD</color>
+    <color name="obd_violet">#B291FF</color>
+    <color name="obd_green">#BDFF50</color>
+    <color name="obd_orange">#FF9851</color>
+    <string name="obd_title">车况</string>
+    <string name="obd_model">GHIBLI</string>
+    <string name="obd_vehicle">MASERATI  /  2015</string>
+    <string name="obd_idle">未连接</string>
+    <string name="obd_demo_status">演示数据</string>
+    <string name="obd_connecting">连接中</string>
+    <string name="obd_searching">等待读数</string>
+    <string name="obd_live">实时监测</string>
+    <string name="obd_error">连接中断</string>
+    <string name="obd_speed">车速</string>
+    <string name="obd_rpm">转速</string>
+    <string name="obd_speed_unit">km/h</string>
+    <string name="obd_rpm_unit">RPM</string>
+    <string name="obd_boost">增压估算</string>
+    <string name="obd_throttle">节气门开度</string>
+    <string name="obd_coolant">冷却液温度</string>
+    <string name="obd_oil">机油温度</string>
+    <string name="obd_intake">进气温度</string>
+    <string name="obd_voltage">ECU 电压</string>
+    <string name="obd_adapter_voltage">适配器电压</string>
+    <string name="obd_map">进气歧管绝对压力</string>
+    <string name="obd_baro">大气压</string>
+    <string name="obd_connect">连接 ELM327</string>
+    <string name="obd_disconnect">断开连接</string>
+    <string name="obd_demo">演示</string>
+    <string name="obd_stop_demo">退出演示</string>
+    <string name="obd_details">数据说明</string>
+    <string name="obd_hint">停车后连接适配器，或先试用演示模式。</string>
+    <string name="obd_demo_hint">模拟读数 · 未连接车辆</string>
+    <string name="obd_live_hint">OBD-II  ·  已收到 %1$d / %2$d 项原始读数</string>
+    <string name="obd_connect_hint">正在连接 ELM327 适配器…</string>
+    <string name="obd_search_hint">正在识别车辆协议并查询传感器…</string>
+    <string name="obd_wait_hint">车辆暂未返回有效读数…</string>
+    <string name="obd_err_adapter">适配器未确认初始化指令，请核对型号。</string>
+    <string name="obd_err_ecu">车辆未响应，请检查点火状态和诊断接口。</string>
+    <string name="obd_err_sensors">车辆未报告本页支持的标准传感器。</string>
+    <string name="obd_err_data">连续未收到数据，请检查车辆并重新连接。</string>
+    <string name="obd_err_timeout">响应超时，请检查适配器和车辆后重连。</string>
+    <string name="obd_err_connect">无法连接，请核对设备并关闭其他诊断应用。</string>
+    <string name="obd_err_wifi">请先连接适配器的 Wi-Fi 热点。</string>
+    <string name="obd_err_lost">适配器连接中断，请重新连接。</string>
+    <string name="obd_err_permission">需要附近设备权限，请在应用设置中允许。</string>
+    <string name="obd_choose">选择连接方式</string>
+    <string name="obd_classic">经典蓝牙 · 已配对设备</string>
+    <string name="obd_ble">低功耗蓝牙 · 搜索 BLE 设备</string>
+    <string name="obd_ble_scan">正在搜索 BLE 设备…</string>
+    <string name="obd_ble_select">选择 BLE 适配器</string>
+    <string name="obd_ble_enable">请先打开蓝牙，再搜索 BLE 设备。</string>
+    <string name="obd_ble_empty">未发现设备，请检查适配器电源和蓝牙设置。</string>
+    <string name="obd_ble_failed">无法扫描，请检查蓝牙和系统权限后重试。</string>
+    <string name="obd_ble_legacy">此 Android 版本搜索 BLE 设备需要定位权限和系统定位服务。</string>
+    <string name="obd_err_ble_profile">未找到兼容的 BLE 串口，请核对适配器型号。</string>
+    <string name="obd_wifi">Wi-Fi · 输入适配器地址</string>
+    <string name="obd_paired">选择已配对的 ELM327</string>
+    <string name="obd_settings">蓝牙设置</string>
+    <string name="obd_settings_location">定位设置</string>
+    <string name="obd_app_settings">应用设置</string>
+    <string name="obd_no_bluetooth">此设备不支持经典蓝牙，请使用 Wi-Fi。</string>
+    <string name="obd_pair_first">请打开蓝牙，在系统设置中与 ELM327 配对，再回到这里连接。</string>
+    <string name="obd_unknown">未命名设备</string>
+    <string name="obd_wifi_title">连接 Wi-Fi 适配器</string>
+    <string name="obd_wifi_hint">请先在系统设置中连接 ELM327 的热点。地址和端口以适配器说明为准。</string>
+    <string name="obd_wifi_settings">Wi-Fi 设置</string>
+    <string name="obd_default_ip" translatable="false">192.168.0.10</string>
+    <string name="obd_default_port" translatable="false">35000</string>
+    <string name="obd_ip">局域网 IPv4 地址</string>
+    <string name="obd_port">端口</string>
+    <string name="obd_invalid_address">请输入有效的局域网 IPv4 地址和端口（1–65535）。</string>
+    <string name="obd_details_text">此页只读取 OBD-II 实时数据。车型为 2015 款 Ghibli 的显示配置，实际可用项目由车辆决定。\n\n增压估算（bar）=（进气歧管绝对压力 − 大气压）/ 100，压力单位为 kPa。负值表示进气歧管内的压力低于大气压。\n\n横线表示尚无有效读数。电压优先取自控制模块。车辆未提供该项目时，尝试读取适配器输入电压并另行标注。转速刻度单位为千转/分，颜色不代表车辆的转速限制。\n\n切换标签页或退到后台会断开连接。请停车后操作。</string>
+    <string name="obd_missing">--</string>
+    <string name="obd_unsupported">车辆未报告</string>
+    <string name="obd_no_reading">暂无数据</string>
+
+    <style name="ObdCaption">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/obd_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="ObdNumber">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">60dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold|italic</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:text">@string/obd_missing</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">20sp</item>
+        <item name="android:autoSizeMaxTextSize">60sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+    <style name="ObdMetricRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="ObdAction" parent="Widget.Material3.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="cornerRadius">6dp</item>
+    </style>
+</resources>

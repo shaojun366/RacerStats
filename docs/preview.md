@@ -10,6 +10,13 @@
 
 实时页集中显示计时状态、当前圈、参考圈差值和 GPS 信息，主要操作固定在底部。回顾页按赛道或手动模式筛选，不会把不同赛道成绩混合计算为全局最佳。
 
+## Ghibli 车况
+
+<img src="screenshots/ghibli-portrait.png" alt="竖屏车况仪表和 ELM327 连接按钮" width="280">
+<img src="screenshots/ghibli-landscape.png" alt="横屏车况双栏仪表" width="580">
+
+两张截图均来自「演示」模式。连接适配器后，未收到或已过期的数据会显示横线。详见 [ELM327 车况说明](ghibli-elm327.md)。
+
 ## 赛道管理
 
 | 赛道库 | 赛道详情 |
