@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal">
+    <com.google.android.material.button.MaterialButton android:id="@+id/obdConnect"
+        style="@style/ObdAction" android:layout_weight="1.7" android:text="@string/obd_connect"
+        android:textColor="@color/obd_background" app:backgroundTint="@color/obd_green" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/obdDemo"
+        style="@style/ObdAction" android:layout_weight="1" android:layout_marginStart="10dp"
+        android:text="@string/obd_demo" android:textColor="@color/obd_violet"
+        app:backgroundTint="@color/obd_panel" app:strokeColor="@color/obd_violet" app:strokeWidth="1dp" />
+</LinearLayout>

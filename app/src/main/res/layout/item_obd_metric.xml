@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+    android:orientation="vertical" android:background="@drawable/obd_tile"
+    android:paddingHorizontal="12dp" android:paddingVertical="8dp">
+    <TextView android:id="@+id/label" style="@style/ObdCaption" android:layout_width="match_parent"
+        android:gravity="center_vertical" android:drawablePadding="6dp" android:textColor="@color/text" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
+        <TextView android:id="@+id/value" style="@style/ObdNumber" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="33dp" android:textStyle="bold"
+            android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="30sp" />
+        <TextView android:id="@+id/unit" style="@style/ObdCaption" android:fontFamily="monospace"
+            android:layout_marginStart="4dp" />
+    </LinearLayout>
+</LinearLayout>
