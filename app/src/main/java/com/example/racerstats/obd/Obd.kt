@@ -36,8 +36,12 @@ private fun payloads(reply: String, code: Int, bytes: Int): Sequence<Long> {
         val can = header.find(frame)
         if (can != null && can.groupValues[1].toInt() != bytes + 2) return@mapNotNull null
         val hex = frame.drop(can?.value?.length ?: 0)
-        if (hex.length != 4 + bytes * 2 || !hex.startsWith(prefix) ||
+        val end = 4 + bytes * 2
+        // An 8-byte CAN frame leaves seven bytes after PCI. Ignore padding only with
+        // an explicit header and a matching payload length, never on bare replies.
+        val padded = can != null && hex.length == 14
+        if ((!padded && hex.length != end) || !hex.startsWith(prefix) ||
             hex.any { it !in "0123456789ABCDEF" }) return@mapNotNull null
-        hex.drop(4).toLongOrNull(16)
+        hex.substring(4, end).toLongOrNull(16)
     }
 }

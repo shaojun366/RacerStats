@@ -4,57 +4,60 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/background"
+    style="@style/LibraryPage" android:baselineAligned="false"
     android:paddingHorizontal="20dp">
+    <androidx.core.widget.NestedScrollView style="@style/LibrarySummary">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/TelemetryLabel"
+                android:layout_marginTop="20dp" android:text="@string/track_library_caption" android:textColor="?attr/colorPrimary" />
+            <TextView android:id="@+id/toolbar"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/track_title"
+                android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="@string/track_library_subtitle"
+                android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:lineSpacingExtra="3dp" />
 
-    <TextView style="@style/TelemetryLabel"
-        android:layout_marginTop="20dp" android:text="@string/track_library_caption" android:textColor="@color/accent" />
-    <TextView android:id="@+id/toolbar"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:text="@string/track_title"
-        android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:text="@string/track_library_subtitle"
-        android:textColor="@color/muted" android:textSize="13sp" android:lineSpacingExtra="3dp" />
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="24dp" android:layout_marginBottom="12dp"
-        android:orientation="vertical">
-        <TextView android:id="@+id/tvTrackCount" style="@style/TelemetryLabel"
-            android:textColor="@color/text" tools:text="已保存 2 条赛道" />
-        <TextView style="@style/TelemetryLabel" android:layout_marginTop="4dp"
-            android:text="@string/track_list_hint" />
-    </LinearLayout>
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvTracks"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:clipToPadding="false" android:paddingBottom="12dp"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:listitem="@layout/item_track" />
-        <androidx.core.widget.NestedScrollView android:id="@+id/emptyState"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:fillViewport="true" android:visibility="gone" tools:visibility="visible">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:gravity="center" android:padding="24dp">
-                <ImageView android:layout_width="56dp" android:layout_height="56dp"
-                    android:src="@drawable/ic_track" app:tint="@color/accent"
-                    android:contentDescription="@null" android:importantForAccessibility="no" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp" android:text="@string/track_empty_title"
-                    android:gravity="center" android:textColor="@color/text" android:textSize="20sp" android:textStyle="bold" />
-                <TextView android:id="@+id/tvEmpty"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp" android:text="@string/track_empty_help"
-                    android:gravity="center" android:textColor="@color/muted" android:textSize="14sp" android:lineSpacingExtra="6dp" />
+                android:layout_marginTop="24dp" android:layout_marginBottom="12dp"
+                android:orientation="vertical">
+                <TextView android:id="@+id/tvTrackCount" style="@style/TelemetryLabel"
+                    android:textColor="@color/text" tools:text="已保存 2 条赛道" />
+                <TextView style="@style/TelemetryLabel" android:layout_marginTop="4dp"
+                    android:text="@string/track_list_hint" />
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </FrameLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout style="@style/LibraryContent" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTracks"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:clipToPadding="false" android:paddingBottom="12dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:listitem="@layout/item_track" />
+            <androidx.core.widget.NestedScrollView android:id="@+id/emptyState"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:fillViewport="true" android:visibility="gone" tools:visibility="visible">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:gravity="center" android:padding="@dimen/track_empty_inset">
+                    <ImageView android:layout_width="56dp" android:layout_height="56dp"
+                        android:src="@drawable/ic_track" app:tint="?attr/colorPrimary"
+                        android:contentDescription="@null" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp" android:text="@string/track_empty_title"
+                        android:gravity="center" android:textColor="@color/text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvEmpty"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:text="@string/track_empty_help"
+                        android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="14sp" android:lineSpacingExtra="6dp" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </FrameLayout>
 
-    <com.google.android.material.button.MaterialButton android:id="@+id/fabAddTrack"
-        android:layout_width="match_parent" android:layout_height="56dp"
-        android:layout_marginBottom="12dp" android:text="@string/add_track"
-        app:icon="@drawable/ic_add" app:iconGravity="textStart" app:cornerRadius="16dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/fabAddTrack"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginBottom="12dp" android:text="@string/add_track"
+            app:icon="@drawable/ic_add" app:iconGravity="textStart" app:cornerRadius="16dp" />
+    </LinearLayout>
 </LinearLayout>

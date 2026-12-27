@@ -8,7 +8,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.racerstats.obd.ElmLink
-import com.example.racerstats.obd.ObdFragment
 import com.example.racerstats.obd.ObdViewModel
 import com.example.racerstats.obd.Phase
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -102,8 +101,7 @@ class ObdIntegrationTest {
             scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
             instrumentation.waitForIdleSync()
             scenario.onActivity {
-                val page = it.supportFragmentManager.fragments.filterIsInstance<ObdFragment>().single()
-                model = ViewModelProvider(page)[ObdViewModel::class.java]
+                model = ViewModelProvider(it)[ObdViewModel::class.java]
                 model.connect { adapter }
             }
             withTimeout(5_000) {

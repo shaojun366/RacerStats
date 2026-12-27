@@ -4,26 +4,34 @@
     android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical">
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical">
-            <TextView style="@style/ObdCaption" android:text="@string/obd_vehicle"
+        <LinearLayout android:id="@+id/vehiclePicker" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp"
+            android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
+            <TextView android:id="@+id/manufacturer" style="@style/ObdCaption" android:text="@string/obd_vehicle"
                 android:layout_width="match_parent" android:layout_height="17dp" android:maxLines="1"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp"
-                android:letterSpacing="0.14" android:textColor="@color/obd_violet"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="11sp"
+                android:letterSpacing="0.08" android:textColor="?attr/colorSecondary"
                 android:fontFamily="sans-serif-medium" />
-            <TextView style="@style/ObdCaption" android:text="@string/obd_model"
-                android:layout_width="match_parent" android:layout_height="34dp" android:maxLines="1"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="29sp"
+            <TextView android:id="@+id/modelName" style="@style/ObdCaption" android:text="@string/obd_model"
+                app:drawableEndCompat="@drawable/ic_vehicle_menu" android:drawablePadding="4dp"
+                android:layout_width="wrap_content" android:layout_height="34dp" android:maxLines="1"
+                android:textSize="29sp" android:gravity="center_vertical"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="29sp"
                 android:textColor="@color/text" android:textStyle="bold|italic"
                 android:fontFamily="sans-serif-black" android:includeFontPadding="false" />
         </LinearLayout>
         <TextView android:id="@+id/obdStatus" style="@style/ObdCaption"
             android:text="@string/obd_idle" android:background="@drawable/obd_tile"
-            android:paddingHorizontal="12dp" android:paddingVertical="7dp"
+            android:layout_width="66dp" android:layout_height="34dp" android:gravity="center"
+            android:paddingHorizontal="5dp" android:maxLines="1" android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="12sp"
             android:textStyle="bold" android:accessibilityLiveRegion="polite" />
         <ImageButton android:id="@+id/obdInfo" android:layout_width="48dp" android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_info"
-            android:contentDescription="@string/obd_details" app:tint="@color/obd_muted" />
+            android:contentDescription="@string/obd_details" app:tint="?attr/colorOnSurfaceVariant" />
+        <ImageButton android:id="@+id/obdSettings" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_settings"
+            android:visibility="gone" android:contentDescription="@string/settings" app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
     <com.example.racerstats.obd.TachometerView android:id="@+id/tach"
         android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -34,12 +42,12 @@
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/obdSpeed" style="@style/ObdNumber"
-                    android:textColor="@color/obd_green" />
+                    android:textColor="?attr/colorPrimary" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:gravity="center_vertical">
                     <TextView style="@style/ObdCaption" android:text="@string/obd_speed" />
                     <TextView style="@style/ObdCaption" android:text="@string/obd_speed_unit"
-                        android:layout_marginStart="8dp" android:textColor="@color/obd_green"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorPrimary"
                         android:fontFamily="monospace" />
                 </LinearLayout>
             </LinearLayout>
@@ -51,7 +59,7 @@
                     android:orientation="horizontal" android:gravity="end|center_vertical">
                     <TextView style="@style/ObdCaption" android:text="@string/obd_rpm" />
                     <TextView style="@style/ObdCaption" android:text="@string/obd_rpm_unit"
-                        android:layout_marginStart="8dp" android:textColor="@color/obd_violet"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorSecondary"
                         android:fontFamily="monospace" />
                 </LinearLayout>
             </LinearLayout>

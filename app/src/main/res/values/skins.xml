@@ -1,0 +1,78 @@
+<resources>
+    <attr name="skinArtwork" format="reference" />
+    <attr name="skinCode" format="string" />
+    <attr name="skinTitle" format="string" />
+    <string name="settings">设置</string>
+    <string name="appearance_title">界面皮肤</string>
+    <string name="appearance_hint">点按切换 · 自动保存</string>
+    <string name="appearance_active">当前使用</string>
+    <string name="back_settings">返回应用</string>
+    <string name="skin_asuka">明日香红</string>
+    <string name="series_asuka" translatable="false">UNIT 02</string>
+    <string name="skin_unit01">初号机紫</string>
+    <string name="series_unit01" translatable="false">UNIT 01</string>
+    <string name="skin_zero">零号机蓝</string>
+    <string name="series_zero" translatable="false">UNIT 00</string>
+    <string name="skin_gt">夜赛黑金</string>
+    <string name="series_gt" translatable="false">NIGHT GT</string>
+
+    <style name="Theme.RedArc.Asuka" parent="Base.Theme.RedArc">
+        <item name="skinArtwork">@drawable/skin_asuka</item>
+        <item name="skinCode">@string/series_asuka</item>
+        <item name="skinTitle">@string/skin_asuka</item>
+        <item name="colorPrimary">#FF684F</item>
+        <item name="colorSecondary">#FFD470</item>
+        <item name="colorTertiary">#FFAA59</item>
+        <item name="android:colorBackground">#120C0E</item>
+        <item name="colorSurface">#25171B</item>
+        <item name="colorSurfaceVariant">#432225</item>
+        <item name="colorOutlineVariant">#553036</item>
+        <item name="colorOutline">#936065</item>
+        <item name="colorOnSurfaceVariant">#D0BABB</item>
+    </style>
+
+    <style name="Theme.RedArc.Unit01" parent="Base.Theme.RedArc">
+        <item name="skinArtwork">@drawable/skin_unit01</item>
+        <item name="skinCode">@string/series_unit01</item>
+        <item name="skinTitle">@string/skin_unit01</item>
+        <item name="colorPrimary">#BDFF50</item>
+        <item name="colorSecondary">#BE9BFF</item>
+        <item name="colorTertiary">#FF9851</item>
+        <item name="android:colorBackground">#0F0C18</item>
+        <item name="colorSurface">#1B1829</item>
+        <item name="colorSurfaceVariant">#33274A</item>
+        <item name="colorOutlineVariant">#443559</item>
+        <item name="colorOutline">#8974A5</item>
+        <item name="colorOnSurfaceVariant">#BFB6D2</item>
+    </style>
+
+    <style name="Theme.RedArc.Zero" parent="Base.Theme.RedArc">
+        <item name="skinArtwork">@drawable/skin_zero</item>
+        <item name="skinCode">@string/series_zero</item>
+        <item name="skinTitle">@string/skin_zero</item>
+        <item name="colorPrimary">#78D8FF</item>
+        <item name="colorSecondary">#A0B7FF</item>
+        <item name="colorTertiary">#FFAC62</item>
+        <item name="android:colorBackground">#08111C</item>
+        <item name="colorSurface">#101F31</item>
+        <item name="colorSurfaceVariant">#19364F</item>
+        <item name="colorOutlineVariant">#294660</item>
+        <item name="colorOutline">#6285A4</item>
+        <item name="colorOnSurfaceVariant">#AEC6DC</item>
+    </style>
+
+    <style name="Theme.RedArc.GT" parent="Base.Theme.RedArc">
+        <item name="skinArtwork">@drawable/skin_gt</item>
+        <item name="skinCode">@string/series_gt</item>
+        <item name="skinTitle">@string/skin_gt</item>
+        <item name="colorPrimary">#FFCC6B</item>
+        <item name="colorSecondary">#F2E5C7</item>
+        <item name="colorTertiary">#FF9559</item>
+        <item name="android:colorBackground">#0E0E10</item>
+        <item name="colorSurface">#1B1A1A</item>
+        <item name="colorSurfaceVariant">#393124</item>
+        <item name="colorOutlineVariant">#4A4030</item>
+        <item name="colorOutline">#8C7B5F</item>
+        <item name="colorOnSurfaceVariant">#C8C0B1</item>
+    </style>
+</resources>

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/background" android:orientation="vertical">
+    android:orientation="vertical">
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
         android:layout_width="match_parent" android:layout_height="56dp"
         app:title="@string/recording" app:titleTextColor="@color/text"
@@ -14,10 +14,10 @@
             <TextView android:id="@+id/recordingSubtitle" style="@style/TelemetryLabel" android:text="@string/recording_subtitle" android:layout_marginBottom="12dp" />
             <TextView android:id="@+id/mapStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:minHeight="48dp" android:paddingHorizontal="14dp" android:gravity="center_vertical" android:background="@drawable/telemetry_card"
-                android:textColor="@color/accent" android:textSize="12sp" android:lineSpacingExtra="4dp"
+                android:textColor="?attr/colorPrimary" android:textSize="12sp" android:lineSpacingExtra="4dp"
                 android:clickable="true" android:focusable="true" android:visibility="gone" android:layout_marginBottom="12dp" />
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="280dp"
-                app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/line">
+                app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="?attr/colorOutlineVariant">
                 <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
                     <androidx.fragment.app.FragmentContainerView android:id="@+id/map"
                         android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -27,7 +27,7 @@
             </com.google.android.material.card.MaterialCardView>
             <LinearLayout android:id="@+id/statsContainer" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="18dp" android:background="@drawable/telemetry_card" android:layout_marginTop="16dp">
-                <TextView android:id="@+id/recordingState" style="@style/TelemetryLabel" android:text="@string/recording_ready" android:textColor="@color/accent" />
+                <TextView android:id="@+id/recordingState" style="@style/TelemetryLabel" android:text="@string/recording_ready" android:textColor="?attr/colorPrimary" />
                 <TextView android:id="@+id/tvDistance" style="@style/TelemetryValue" android:text="@string/track_distance_zero" android:textSize="30sp" />
                 <TextView android:id="@+id/tvPointCount" style="@style/TelemetryLabel" android:text="@string/track_points_zero" android:layout_marginTop="6dp" />
                 <LinearLayout android:id="@+id/toleranceRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
@@ -38,11 +38,11 @@
                 </LinearLayout>
             </LinearLayout>
             <TextView android:id="@+id/lineInstructions" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/recording_help" android:layout_marginTop="14dp" android:lineSpacingExtra="4dp" android:textColor="@color/muted" android:textSize="12sp" />
+                android:text="@string/recording_help" android:layout_marginTop="14dp" android:lineSpacingExtra="4dp" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
     <LinearLayout android:id="@+id/actionsContainer" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="6dp" android:paddingBottom="8dp" android:background="@color/background">
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="6dp" android:paddingBottom="8dp" android:background="?android:attr/colorBackground">
         <com.google.android.material.button.MaterialButton android:id="@+id/btnStartFinish"
             android:layout_width="match_parent" android:layout_height="56dp" android:text="@string/start_recording" app:cornerRadius="16dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">

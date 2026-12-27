@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <!-- The tapered outer bend and the three painted kerbs share a single silhouette in monochrome. -->
+    <path android:fillColor="#FFF8EE"
+        android:pathData="M8,51C-1,33 10,9 32,7L29.4,16.9C15.2,20.5 9.3,35.1 14,45.1Z" />
+    <path android:fillColor="#FFF8EE"
+        android:pathData="M35,6.95C38.25,7.1 41.2,7.65 44.45,8.98L39.65,17.7C37,16.8 34.7,16.45 32.6,16.55Z" />
+    <path android:fillColor="#FFCE51"
+        android:pathData="M47.25,10.35C50.1,11.85 52.6,13.9 54.9,16.4L46.3,21.6L42.15,18.85Z" />
+    <path android:fillColor="#FFF8EE"
+        android:pathData="M60.5,17.9L35.45,43.2C32.6,46.2 27.85,46.3 25.25,42.5C22.65,38.4 24.4,34.2 28.65,32.4Z" />
+    <path android:fillColor="#FFCE51" android:pathData="M16.5,49H51L44,56H9.5Z" />
+</vector>

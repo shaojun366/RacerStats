@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">RacerStats</string>
+    <string name="app_name">赤弧</string>
     <string name="edit">编辑</string>
     <string name="delete">删除</string>
     <string name="save">保存</string>
@@ -41,8 +41,8 @@
     <string name="error_start_line_not_set">请先设置起点线</string>
     <string name="error_finish_line_not_set">请先设置终点线</string>
     <string name="error_saving_track">保存失败：%s</string>
-    <string name="brand_wordmark">RACERSTATS</string>
-    <string name="brand_caption">TRACK TELEMETRY</string>
+    <string name="brand_wordmark" translatable="false">RED ARC</string>
+    <string name="brand_caption">@string/app_name</string>
     <string name="live_title">实时计时</string>
     <string name="gps_waiting">等待 GPS 信号</string>
     <string name="gps_rate_placeholder">-- Hz</string>

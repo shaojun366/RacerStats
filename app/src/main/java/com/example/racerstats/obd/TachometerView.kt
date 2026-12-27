@@ -7,10 +7,15 @@ import android.graphics.Path
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.widget.FrameLayout
-import com.example.racerstats.R
+import androidx.core.graphics.ColorUtils.blendARGB
+import com.example.racerstats.appearance.skinMuted
+import com.example.racerstats.appearance.skinPrimary
+import com.example.racerstats.appearance.skinSecondary
+import com.example.racerstats.appearance.skinSurface
+import com.example.racerstats.appearance.skinWarning
 import kotlin.math.roundToInt
 
-/** Segmented 0–8 × 1,000 rpm scale. The numeric readout remains unbounded. */
+/** Profile-specific display scale in thousands of rpm. Never clamp the numeric readout. */
 class TachometerView(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     init {
         setWillNotDraw(false)
@@ -23,15 +28,23 @@ class TachometerView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
     private val panel = Path()
     private val cells = List(40) { Path() }
     private val density = resources.displayMetrics.density
-    private val violet = context.getColor(R.color.obd_violet)
-    private val green = context.getColor(R.color.obd_green)
-    private val orange = context.getColor(R.color.obd_orange)
-    private val muted = context.getColor(R.color.obd_muted)
+    private val primary = context.skinPrimary
+    private val secondary = context.skinSecondary
+    private val warning = context.skinWarning
+    private val muted = context.skinMuted
+    private val surface = blendARGB(context.skinSurface, secondary, 0.045f)
+    private val grid = blendARGB(surface, secondary, 0.055f)
+    private val outline = blendARGB(surface, secondary, 0.55f)
+    private val dimmed = blendARGB(surface, secondary, 0.26f)
+    private val dimmedWarning = blendARGB(surface, warning, 0.3f)
     private var lit = 0
+    private var scale = VehicleProfile.GHIBLI.scaleThousands
 
-    fun showRpm(value: Double?) {
-        val next = ((value ?: 0.0) / 200).roundToInt().coerceIn(0, cells.size)
-        if (lit != next) {
+    internal fun showRpm(value: Double?, scaleThousands: Int) {
+        val fraction = (value ?: 0.0) / (scaleThousands * 1000)
+        val next = (fraction * cells.size).roundToInt().coerceIn(0, cells.size)
+        if (lit != next || scale != scaleThousands) {
+            scale = scaleThousands
             lit = next
             invalidate()
         }
@@ -70,41 +83,43 @@ class TachometerView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         val w = width / density
         val h = height / density
         paint.style = Paint.Style.FILL
-        paint.color = 0xFF211935.toInt()
+        paint.color = surface
         canvas.drawPath(panel, paint)
         canvas.save()
         canvas.clipPath(panel)
-        paint.color = 0x164E4580
+        paint.color = grid
         paint.strokeWidth = 0.75f
         for (x in 0..w.toInt() step 16) canvas.drawLine(x.toFloat(), 0f, x.toFloat(), h, paint)
         for (y in 0..h.toInt() step 16) canvas.drawLine(0f, y.toFloat(), w, y.toFloat(), paint)
         canvas.restore()
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1f
-        paint.color = 0xFF7254A5.toInt()
+        paint.color = outline
         canvas.drawPath(panel, paint)
         paint.style = Paint.Style.FILL
-        paint.color = violet
+        paint.color = secondary
         canvas.drawRect(1f, 0f, 54f, 3f, paint)
         canvas.drawRect(w - 54f, h - 3f, w - 1f, h, paint)
         paint.textSize = 11f
-        for (i in 0..8) {
-            val x = 19f + (w - 40f) * i / 8
-            paint.color = if (i >= 7) orange else muted
+        for (i in 0..scale) {
+            val x = 19f + (w - 40f) * i / scale
+            paint.color = if (i >= scale - 1) warning else muted
             canvas.drawText(i.toString(), x, 21f, paint)
-            if (i < 8) canvas.drawLine(x, 26f, x, 36f - i * 1.55f, paint)
+            if (i < scale) canvas.drawLine(x, 26f, x, 36f - i * 12f / scale, paint)
         }
+        val lastBand = cells.size * (scale - 1) / scale
+        val penultimateBand = cells.size * (scale - 2) / scale
         cells.forEachIndexed { i, path ->
             paint.color = when {
-                i >= lit -> if (i >= 35) 0xFF674039.toInt() else 0xFF504369.toInt()
-                i >= 35 -> orange
-                i >= 30 -> violet
-                else -> green
+                i >= lit -> if (i >= lastBand) dimmedWarning else dimmed
+                i >= lastBand -> warning
+                i >= penultimateBand -> secondary
+                else -> primary
             }
             canvas.drawPath(path, paint)
         }
         paint.strokeWidth = 3f
-        paint.color = violet
+        paint.color = secondary
         val mid = w * 0.45f
         for (i in 0..2) {
             val x = mid + 6 * i

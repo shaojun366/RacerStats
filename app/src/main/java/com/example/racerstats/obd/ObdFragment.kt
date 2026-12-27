@@ -16,20 +16,23 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.example.racerstats.R
+import com.example.racerstats.appearance.openAppearance
+import com.example.racerstats.compactDashboard
 import com.example.racerstats.databinding.DialogObdWifiBinding
 import com.example.racerstats.databinding.FragmentObdBinding
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class ObdFragment : Fragment(R.layout.fragment_obd) {
-    private val model: ObdViewModel by viewModels()
+    private val model: ObdViewModel by activityViewModels()
     private var dialog: AlertDialog? = null
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (view != null) {
@@ -46,12 +49,18 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = FragmentObdBinding.bind(view)
-        ui.setupMetrics()
+        ui.cluster.vehiclePicker.setOnClickListener { chooseVehicle() }
+        model.vehicle.observe(viewLifecycleOwner) { profile ->
+            ui.setupMetrics(profile)
+            ui.render(model.state.value, profile)
+            ui.cluster.manufacturer.setText(profile.manufacturer)
+            ui.cluster.modelName.setText(profile.model)
+            ui.cluster.vehiclePicker.contentDescription = getString(R.string.vehicle_switch, getString(profile.label))
+        }
+        ui.cluster.obdSettings.isVisible = resources.configuration.compactDashboard
+        ui.cluster.obdSettings.setOnClickListener { requireActivity().openAppearance() }
         ui.actions.obdConnect.setOnClickListener {
-            when (model.state.value.phase) {
-                Phase.LIVE, Phase.CONNECTING, Phase.SEARCHING -> model.stop()
-                else -> chooseAdapter()
-            }
+            if (model.state.value.isConnectedOrConnecting) model.stop() else chooseAdapter()
         }
         ui.actions.obdDemo.setOnClickListener {
             if (model.state.value.phase == Phase.DEMO) model.stop() else model.demo()
@@ -59,7 +68,7 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
         ui.cluster.obdInfo.setOnClickListener { showDetails() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.state.collect { ui.render(it) }
+                model.state.collect { ui.render(it, model.currentVehicle) }
             }
         }
     }
@@ -200,7 +209,9 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
                 }
                 appendLine()
             }
-            append(getString(R.string.obd_details_text))
+            val profile = model.currentVehicle
+            val pressure = if (profile.naturallyAspirated) R.string.obd_pressure_na else R.string.obd_pressure_boost
+            append(getString(R.string.obd_details_text, getString(profile.label), getString(pressure)))
         }
         dialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.obd_details)
             .setMessage(info).setPositiveButton(R.string.close, null).show()

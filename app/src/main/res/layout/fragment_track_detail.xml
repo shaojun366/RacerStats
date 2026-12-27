@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/background">
+    android:orientation="vertical">
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
         android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
-        android:background="@color/background" app:title="@string/track_detail_title"
+        android:background="?android:attr/colorBackground" app:title="@string/track_detail_title"
         app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
         app:navigationContentDescription="@string/track_back" app:menu="@menu/track_detail_menu" />
     <androidx.core.widget.NestedScrollView
@@ -19,12 +19,12 @@
                 android:layout_marginTop="8dp" android:textColor="@color/text" android:textSize="26sp"
                 android:textStyle="bold" tools:text="自动计时测试赛道" />
             <TextView android:id="@+id/tvCourseType" style="@style/TelemetryLabel"
-                android:layout_width="match_parent" android:layout_marginTop="8dp" android:textColor="@color/accent"
+                android:layout_width="match_parent" android:layout_marginTop="8dp" android:textColor="?attr/colorPrimary"
                 tools:text="闭合赛道 · 连续记圈" />
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent" android:layout_height="220dp" android:layout_marginTop="20dp"
-                app:cardBackgroundColor="@color/card" app:cardCornerRadius="20dp" app:cardElevation="0dp"
-                app:strokeColor="@color/line" app:strokeWidth="1dp">
+                app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
                 <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
                     <androidx.fragment.app.FragmentContainerView android:id="@+id/mapView"
                         android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -34,7 +34,7 @@
             </com.google.android.material.card.MaterialCardView>
             <TextView android:id="@+id/mapStatus"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:textColor="@color/muted" android:textSize="12sp"
+                android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp"
                 android:lineSpacingExtra="3dp" android:visibility="gone" />
             <LinearLayout android:id="@+id/infoCard"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -48,11 +48,11 @@
                     </LinearLayout>
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2" android:orientation="vertical">
                         <TextView style="@style/TelemetryLabel" android:layout_width="match_parent" android:text="@string/track_best_automatic" />
-                        <TextView android:id="@+id/tvBestLap" style="@style/TelemetryValue" android:textColor="@color/accent"
+                        <TextView android:id="@+id/tvBestLap" style="@style/TelemetryValue" android:textColor="?attr/colorPrimary"
                             android:text="@string/lap_time_placeholder" tools:text="00:03.247" />
                     </LinearLayout>
                 </LinearLayout>
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="16dp" android:background="@color/line" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="16dp" android:background="?attr/colorOutlineVariant" />
                 <TextView android:id="@+id/tvPointCount" style="@style/TelemetryLabel"
                     android:layout_width="match_parent" tools:text="6 个轨迹点" />
                 <TextView android:id="@+id/tvLastUsed" style="@style/TelemetryLabel"
@@ -60,7 +60,7 @@
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="14dp" android:text="@string/track_detail_help"
-                android:textColor="@color/muted" android:textSize="13sp" android:lineSpacingExtra="4dp" />
+                android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:lineSpacingExtra="4dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
     <com.google.android.material.button.MaterialButton android:id="@+id/btnStartSession"

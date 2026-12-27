@@ -1,27 +1,29 @@
 <resources>
-    <style name="Base.Theme.RacerStats" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/background</item>
-        <item name="colorSecondary">@color/good</item>
-        <item name="colorOnSecondary">@color/background</item>
-        <item name="colorSurface">@color/card</item>
+    <style name="Base.Theme.RedArc" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorOnPrimary">#100E10</item>
+        <item name="colorOnSecondary">#100E10</item>
         <item name="colorOnSurface">@color/text</item>
-        <item name="colorOnSurfaceVariant">@color/muted</item>
-        <item name="android:colorBackground">@color/background</item>
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:navigationBarColor">@color/background</item>
+        <item name="colorPrimaryContainer">?attr/colorSurfaceVariant</item>
+        <item name="colorOnPrimaryContainer">?attr/colorPrimary</item>
+        <item name="colorSecondaryContainer">?attr/colorSurfaceVariant</item>
+        <item name="colorOnSecondaryContainer">?attr/colorSecondary</item>
+        <item name="colorSurfaceContainer">?attr/colorSurface</item>
+        <item name="colorSurfaceContainerHigh">?attr/colorSurface</item>
+        <item name="colorSurfaceContainerHighest">?attr/colorSurfaceVariant</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+        <item name="android:statusBarColor">?android:attr/colorBackground</item>
+        <item name="android:navigationBarColor">?android:attr/colorBackground</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
-    <style name="Theme.RacerStats" parent="Base.Theme.RacerStats" />
     <style name="NavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/chip</item>
+        <item name="android:color">?attr/colorSurfaceVariant</item>
     </style>
     <style name="TelemetryLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/muted</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.06</item>
     </style>
@@ -38,9 +40,9 @@
         <item name="autoSizeMaxTextSize">22sp</item>
     </style>
     <style name="TelemetryChip" parent="Widget.Material3.Chip.Assist">
-        <item name="chipBackgroundColor">@color/chip</item>
+        <item name="chipBackgroundColor">?attr/colorSurfaceVariant</item>
         <item name="chipStrokeWidth">0dp</item>
-        <item name="android:textColor">@color/muted</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">12sp</item>
         <item name="ensureMinTouchTargetSize">false</item>
     </style>

@@ -9,12 +9,14 @@ import androidx.core.view.doOnLayout
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.racerstats.R
+import com.example.racerstats.appearance.skinMuted
+import com.example.racerstats.appearance.skinPrimary
 import com.example.racerstats.databinding.FragmentTrackEditBinding
 import com.example.racerstats.maps.MapSupport
 import com.example.racerstats.maps.addTrackPolylines
@@ -231,7 +233,7 @@ class TrackEditFragment : Fragment() {
             line != null -> getString(R.string.editor_saved_line, gpsDistance(line.first, line.second)) + "\n" + getString(R.string.editor_line_help)
             else -> getString(R.string.editor_line_help)
         }
-        view.setTextColor(ContextCompat.getColor(requireContext(), if (selecting) R.color.accent else R.color.muted))
+        view.setTextColor(if (selecting) requireContext().skinPrimary else requireContext().skinMuted)
     }
 
     private fun renderLine(line: Pair<GpsPoint, GpsPoint>?, isStart: Boolean) {
@@ -250,7 +252,7 @@ class TrackEditFragment : Fragment() {
                 )))?.let(markers::add)
             }
             polyline = map.addPolyline(PolylineOptions().addAll(positions).width(7f)
-                .color(ContextCompat.getColor(requireContext(), if (isStart) R.color.accent else R.color.good)))
+                .color(if (isStart) requireContext().skinPrimary else requireContext().getColor(R.color.good)))
         }
         if (isStart) {
             startPolyline = polyline

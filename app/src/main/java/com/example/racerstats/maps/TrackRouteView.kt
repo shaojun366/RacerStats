@@ -8,6 +8,10 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.racerstats.R
+import com.example.racerstats.appearance.skinLine
+import com.example.racerstats.appearance.skinMuted
+import com.example.racerstats.appearance.skinSecondary
+import com.example.racerstats.appearance.skinSurface
 import com.example.racerstats.track.model.GpsPoint
 import kotlin.math.cos
 import kotlin.math.max
@@ -43,10 +47,10 @@ class TrackRouteView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawColor(ContextCompat.getColor(context, R.color.card))
+        canvas.drawColor(context.skinSurface)
         pen.style = Paint.Style.STROKE
         pen.strokeWidth = density
-        pen.color = ContextCompat.getColor(context, R.color.line)
+        pen.color = context.skinLine
         val step = 32 * density
         var x = 0f
         while (x < width) { canvas.drawLine(x, 0f, x, height.toFloat(), pen); x += step }
@@ -54,7 +58,7 @@ class TrackRouteView @JvmOverloads constructor(
         while (y < height) { canvas.drawLine(0f, y, width.toFloat(), y, pen); y += step }
         pen.style = Paint.Style.FILL
         pen.textSize = 11 * resources.displayMetrics.scaledDensity
-        pen.color = ContextCompat.getColor(context, R.color.muted)
+        pen.color = context.skinMuted
         canvas.drawText(context.getString(R.string.route_schematic), 18 * density, 26 * density, pen)
         canvas.drawText("N ↑", width - 42 * density, 26 * density, pen)
         val all = points + listOfNotNull(start?.first, start?.second, finish?.first, finish?.second)
@@ -80,7 +84,8 @@ class TrackRouteView @JvmOverloads constructor(
         pen.style = Paint.Style.STROKE
         pen.strokeJoin = Paint.Join.ROUND
         pen.strokeCap = Paint.Cap.ROUND
-        pen.color = ContextCompat.getColor(context, R.color.accent)
+        // Keep the trace distinct from the green start gate and red finish gate.
+        pen.color = context.skinSecondary
         pen.strokeWidth = 4 * density
         canvas.drawPath(route, pen)
         fun gate(line: Pair<GpsPoint, GpsPoint>?, color: Int) {
@@ -97,7 +102,7 @@ class TrackRouteView @JvmOverloads constructor(
             canvas.drawCircle(px(it), py(it), 4 * density, pen)
         }
         pen.style = Paint.Style.FILL
-        pen.color = ContextCompat.getColor(context, R.color.muted)
+        pen.color = context.skinMuted
         canvas.drawText(context.getString(R.string.route_legend), 18 * density, height - 16 * density, pen)
     }
 }

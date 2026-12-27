@@ -17,7 +17,9 @@ internal data class Dashboard(
     val readings: Readings = Readings(),
     val supported: Set<Pid> = emptySet(),
     val issue: Issue? = null
-)
+) {
+    val isConnectedOrConnecting get() = phase == Phase.LIVE || phase == Phase.SEARCHING || phase == Phase.CONNECTING
+}
 
 internal interface ElmLink : Closeable {
     suspend fun open()
