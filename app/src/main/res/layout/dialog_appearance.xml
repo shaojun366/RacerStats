@@ -2,27 +2,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical">
-    <LinearLayout style="@style/SettingsHeader" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:gravity="center_vertical">
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/settingsBar" style="@style/SettingsToolbar" android:layout_height="56dp"
-            android:background="?android:attr/colorBackground" app:title="@string/settings"
-            app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
-            app:navigationContentDescription="@string/back_settings" />
-        <LinearLayout android:id="@+id/vehicleRow" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="52dp" android:layout_marginHorizontal="20dp"
-            style="@style/SettingsVehicle" android:paddingHorizontal="14dp" android:paddingVertical="6dp"
-            android:gravity="center_vertical" android:background="@drawable/telemetry_card"
-            android:foreground="?attr/selectableItemBackground" android:clickable="true" android:focusable="true">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/vehicle_title" android:textColor="@color/text"
-                android:textSize="15sp" android:textStyle="bold" />
-            <TextView android:id="@+id/vehicleLabel" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:layout_marginStart="10dp" android:gravity="end|center_vertical"
-                android:textSize="14sp" android:textColor="?attr/colorPrimary"
-                android:drawablePadding="4dp" app:drawableEndCompat="@drawable/ic_vehicle_menu" />
-        </LinearLayout>
-    </LinearLayout>
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/settingsBar" android:layout_width="match_parent" android:layout_height="56dp"
+        android:background="?android:attr/colorBackground" app:title="@string/settings"
+        app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
+        app:navigationContentDescription="@string/back_settings" />
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" />
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">

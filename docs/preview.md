@@ -10,20 +10,26 @@
 
 实时页集中显示计时状态、当前圈、参考圈差值和 GPS 信息，主要操作固定在底部。回顾页按赛道或手动模式筛选，不会把不同赛道成绩混合计算为全局最佳。
 
-## 皮肤与 911（992）车况
+<details>
+<summary>查看手动计时与回顾</summary>
 
-| 车型和皮肤 | 涡轮增压 | 自然吸气 |
+| 手动计时待机 | 手动过线记录 |
+| --- | --- |
+| <img src="screenshots/live.png" alt="等待 GPS 信号的手动计时页" width="300"> | <img src="screenshots/review.png" alt="手动模式过线测试记录" width="300"> |
+
+</details>
+
+## 仪表与配色
+
+| 熔岩红演示 | 经典蓝牙配对提示 | 配色预览 |
 | --- | --- | --- |
-| <img src="screenshots/skins.png" alt="四个可切换的主题和车型设置" width="260"> | <img src="screenshots/porsche-992.png" alt="夜赛黑金和 911 涡轮配置" width="260"> | <img src="screenshots/porsche-992-na.png" alt="911 自吸与歧管绝压" width="260"> |
+| <img src="screenshots/obd-portrait.png" alt="车速、转速、节气门与发动机负荷" width="260"> | <img src="screenshots/obd-connect.png" alt="常见蓝牙名称、配对码与连接方式" width="260"> | <img src="screenshots/skins.png" alt="四套配色的转速表预览" width="260"> |
 
-右上角的设置可以切换明日香红、初号机紫、零号机蓝和夜赛黑金。车型和皮肤分开保存，换肤保留当前页面。也可以直接点击车况页左上角的车型名切换显示配置。
+右上角的设置可以切换熔岩红、脉冲紫、冰川蓝和夜赛黑金。配色同步到四个页面，切换时保留当前页面与车况连接。
 
-## Ghibli 车况
+<img src="screenshots/obd-landscape.png" alt="车况横屏演示，左侧主仪表，右侧发动机参数" width="800">
 
-<img src="screenshots/ghibli-portrait.png" alt="竖屏车况仪表和 ELM327 连接按钮" width="280">
-<img src="screenshots/ghibli-landscape.png" alt="横屏车况双栏仪表" width="580">
-
-车况截图均来自「演示」模式。连接适配器后，未收到或已过期的数据会显示横线。详见 [ELM327 车况说明](ghibli-elm327.md)。
+车况截图使用演示数据。接入实车后会重新探测传感器。缺失或过期的读数显示横线，车速、转速和压力的峰值保留到重置或本次连接结束。详见[车况与配对说明](ghibli-elm327.md)。
 
 ## 赛道管理
 

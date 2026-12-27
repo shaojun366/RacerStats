@@ -1,19 +1,39 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical">
-    <LinearLayout style="@style/ObdMetricRow">
-        <include android:id="@+id/obdBoost" layout="@layout/item_obd_metric" />
-        <Space android:layout_width="8dp" android:layout_height="1dp" />
-        <include android:id="@+id/obdThrottle" layout="@layout/item_obd_metric" />
-    </LinearLayout>
-    <LinearLayout style="@style/ObdMetricRow">
-        <include android:id="@+id/obdCoolant" layout="@layout/item_obd_metric" />
-        <Space android:layout_width="8dp" android:layout_height="1dp" />
-        <include android:id="@+id/obdOil" layout="@layout/item_obd_metric" />
-    </LinearLayout>
-    <LinearLayout style="@style/ObdMetricRow">
-        <include android:id="@+id/obdIntake" layout="@layout/item_obd_metric" />
-        <Space android:layout_width="8dp" android:layout_height="1dp" />
-        <include android:id="@+id/obdVoltage" layout="@layout/item_obd_metric" />
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <include android:id="@+id/obdThrottle" layout="@layout/item_obd_band" />
+    <include android:id="@+id/obdLoad" layout="@layout/item_obd_band" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginTop="@dimen/obd_table_gap"
+        android:padding="1dp" android:background="@drawable/telemetry_card">
+        <LinearLayout style="@style/ObdMetricRow">
+            <include android:id="@+id/obdBoost" layout="@layout/item_obd_metric" />
+            <View android:layout_width="1dp" android:layout_height="match_parent"
+                android:background="?attr/colorOutlineVariant" />
+            <include android:id="@+id/obdPressurePeak" layout="@layout/item_obd_metric" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
+        <LinearLayout style="@style/ObdMetricRow">
+            <include android:id="@+id/obdCoolant" layout="@layout/item_obd_metric" />
+            <View android:layout_width="1dp" android:layout_height="match_parent"
+                android:background="?attr/colorOutlineVariant" />
+            <include android:id="@+id/obdOil" layout="@layout/item_obd_metric" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
+        <LinearLayout style="@style/ObdMetricRow">
+            <include android:id="@+id/obdIntake" layout="@layout/item_obd_metric" />
+            <View android:layout_width="1dp" android:layout_height="match_parent"
+                android:background="?attr/colorOutlineVariant" />
+            <include android:id="@+id/obdFlow" layout="@layout/item_obd_metric" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
+        <LinearLayout style="@style/ObdMetricRow">
+            <include android:id="@+id/obdAdvance" layout="@layout/item_obd_metric" />
+            <View android:layout_width="1dp" android:layout_height="match_parent"
+                android:background="?attr/colorOutlineVariant" />
+            <include android:id="@+id/obdVoltage" layout="@layout/item_obd_metric" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

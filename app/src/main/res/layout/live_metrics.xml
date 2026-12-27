@@ -2,14 +2,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-        android:background="@drawable/telemetry_card" android:padding="16dp" android:layout_marginTop="12dp">
+        android:background="@drawable/telemetry_card" android:paddingHorizontal="16dp" android:paddingVertical="12dp" android:layout_marginTop="8dp">
         <TextView android:id="@+id/tvSessionState" style="@style/TelemetryLabel" android:text="@string/session_ready" android:textColor="?attr/colorPrimary" />
-        <TextView android:id="@+id/tvLapTime" android:layout_width="match_parent" android:layout_height="72dp"
+        <TextView android:id="@+id/tvLapTime" android:layout_width="match_parent" android:layout_height="68dp"
             android:fontFamily="monospace" android:text="@string/lap_time_zero" android:textStyle="bold" android:textColor="@color/text"
             android:gravity="center_vertical" android:maxLines="1" app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="20sp" app:autoSizeMaxTextSize="52sp" app:autoSizeStepGranularity="1sp" />
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="10dp">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingEnd="8dp" android:paddingStart="0dp">
                 <TextView style="@style/TelemetryLabel" android:text="@string/delta_label" />
                 <TextView android:id="@+id/tvDelta" style="@style/TelemetryValue" android:text="@string/delta_placeholder" />
@@ -19,26 +19,26 @@
                 <TextView android:id="@+id/tvPredicted" style="@style/TelemetryValue" android:text="@string/lap_time_placeholder" />
             </LinearLayout>
         </LinearLayout>
-        <FrameLayout android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:background="?attr/colorSurfaceVariant">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="10dp" android:background="?attr/colorSurfaceVariant">
             <View android:layout_width="2dp" android:layout_height="match_parent" android:layout_gravity="center" android:background="?attr/colorOnSurfaceVariant" />
             <View android:id="@+id/deltaIndicator" android:layout_width="16dp" android:layout_height="match_parent" android:layout_gravity="center" android:background="?attr/colorOnSurfaceVariant" />
         </FrameLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:baselineAligned="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal" android:baselineAligned="false">
             <TextView style="@style/TelemetryLabel" android:layout_width="0dp" android:layout_weight="1" android:text="@string/delta_min" />
             <TextView style="@style/TelemetryLabel" android:text="@string/delta_max" />
         </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="10dp">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.3" android:orientation="vertical"
-            android:background="@drawable/telemetry_card" android:padding="16dp" android:layout_marginEnd="6dp">
+            android:background="@drawable/telemetry_card" android:paddingHorizontal="14dp" android:paddingVertical="10dp" android:layout_marginEnd="6dp">
             <TextView style="@style/TelemetryLabel" android:text="@string/speed_label" />
             <TextView android:id="@+id/tvSpeed" style="@style/TelemetryValue" android:text="@string/speed_zero" android:textColor="?attr/colorPrimary" android:textSize="32sp" />
             <ProgressBar android:id="@+id/speedBar" style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-                android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="12dp" android:max="100"
+                android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="7dp" android:max="100"
                 android:progress="0" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorSurfaceVariant" />
         </LinearLayout>
         <LinearLayout android:id="@+id/vmaxContainer" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:orientation="vertical" android:background="@drawable/telemetry_card" android:padding="16dp" android:layout_marginStart="6dp"
+            android:orientation="vertical" android:background="@drawable/telemetry_card" android:paddingHorizontal="14dp" android:paddingVertical="10dp" android:layout_marginStart="6dp"
             android:clickable="true" android:focusable="true" android:contentDescription="@string/max_speed_description">
             <TextView style="@style/TelemetryLabel" android:text="@string/max_speed_label" />
             <TextView android:id="@+id/tvVmax" style="@style/TelemetryValue" android:text="@string/speed_zero" />

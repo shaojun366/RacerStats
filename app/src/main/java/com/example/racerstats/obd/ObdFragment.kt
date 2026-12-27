@@ -16,7 +16,6 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -24,7 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.racerstats.R
 import com.example.racerstats.appearance.openAppearance
-import com.example.racerstats.compactDashboard
+import com.example.racerstats.databinding.DialogObdConnectionBinding
 import com.example.racerstats.databinding.DialogObdWifiBinding
 import com.example.racerstats.databinding.FragmentObdBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -49,15 +48,7 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = FragmentObdBinding.bind(view)
-        ui.cluster.vehiclePicker.setOnClickListener { chooseVehicle() }
-        model.vehicle.observe(viewLifecycleOwner) { profile ->
-            ui.setupMetrics(profile)
-            ui.render(model.state.value, profile)
-            ui.cluster.manufacturer.setText(profile.manufacturer)
-            ui.cluster.modelName.setText(profile.model)
-            ui.cluster.vehiclePicker.contentDescription = getString(R.string.vehicle_switch, getString(profile.label))
-        }
-        ui.cluster.obdSettings.isVisible = resources.configuration.compactDashboard
+        ui.setupMetrics()
         ui.cluster.obdSettings.setOnClickListener { requireActivity().openAppearance() }
         ui.actions.obdConnect.setOnClickListener {
             if (model.state.value.isConnectedOrConnecting) model.stop() else chooseAdapter()
@@ -66,25 +57,36 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
             if (model.state.value.phase == Phase.DEMO) model.stop() else model.demo()
         }
         ui.cluster.obdInfo.setOnClickListener { showDetails() }
+        ui.cluster.resetPeaks.setOnClickListener { model.resetPeaks() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.state.collect { ui.render(it, model.currentVehicle) }
+                model.state.collect { ui.render(it) }
             }
         }
     }
 
     private fun chooseAdapter() {
-        val options = arrayOf(getString(R.string.obd_classic), getString(R.string.obd_ble), getString(R.string.obd_wifi))
-        dialog = MaterialAlertDialogBuilder(requireContext())
+        val choices = DialogObdConnectionBinding.inflate(layoutInflater)
+        val prompt = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.obd_choose)
-            .setItems(options) { _, index ->
-                when (index) {
-                    0 -> pairedDevices()
-                    1 -> searchBle()
-                    else -> showWifi()
-                }
+            .setView(choices.root)
+            .setNeutralButton(R.string.obd_settings) { _, _ ->
+                startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             }
             .setNegativeButton(R.string.cancel, null).show()
+        dialog = prompt
+        choices.classic.setOnClickListener {
+            prompt.dismiss()
+            pairedDevices()
+        }
+        choices.ble.setOnClickListener {
+            prompt.dismiss()
+            searchBle()
+        }
+        choices.wifi.setOnClickListener {
+            prompt.dismiss()
+            showWifi()
+        }
     }
 
     @SuppressLint("MissingPermission") // Explicit API 31+ check. Older devices use the manifest grant.
@@ -193,7 +195,13 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
                 val labels = mapOf(
                     Pid.SPEED to R.string.obd_speed, Pid.RPM to R.string.obd_rpm,
                     Pid.MAP to R.string.obd_map, Pid.BARO to R.string.obd_baro,
-                    Pid.THROTTLE to R.string.obd_throttle, Pid.COOLANT to R.string.obd_coolant,
+                    (if (Pid.RELATIVE_THROTTLE in state.supported) {
+                        Pid.RELATIVE_THROTTLE to R.string.obd_relative_throttle
+                    } else {
+                        Pid.THROTTLE to R.string.obd_throttle
+                    }),
+                    Pid.LOAD to R.string.obd_load, Pid.ADVANCE to R.string.obd_advance,
+                    Pid.MAF to R.string.obd_flow, Pid.COOLANT to R.string.obd_coolant,
                     Pid.OIL to R.string.obd_oil, Pid.INTAKE to R.string.obd_intake,
                     Pid.VOLTAGE to R.string.obd_voltage
                 )
@@ -209,9 +217,7 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
                 }
                 appendLine()
             }
-            val profile = model.currentVehicle
-            val pressure = if (profile.naturallyAspirated) R.string.obd_pressure_na else R.string.obd_pressure_boost
-            append(getString(R.string.obd_details_text, getString(profile.label), getString(pressure)))
+            append(getString(R.string.obd_details_text))
         }
         dialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.obd_details)
             .setMessage(info).setPositiveButton(R.string.close, null).show()

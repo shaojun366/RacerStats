@@ -1,32 +1,31 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="0dp" android:layout_height="@dimen/skin_card_height" android:layout_margin="6dp"
-    android:layout_columnWeight="1" android:layout_gravity="fill_horizontal"
-    android:clickable="true" android:focusable="true" app:cardCornerRadius="14dp" app:cardElevation="0dp"
-    app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp" app:cardBackgroundColor="?android:attr/colorBackground">
-    <ImageView android:id="@+id/skinArt" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:src="?attr/skinArtwork" android:scaleType="centerCrop" android:foreground="@drawable/skin_scrim"
-        android:importantForAccessibility="no" />
-    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical" android:orientation="vertical"
-        android:paddingHorizontal="18dp" android:paddingVertical="11dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="?attr/skinCode" android:textColor="?attr/colorPrimary"
-            android:textStyle="italic" android:fontFamily="sans-serif-black"
-            android:textSize="12sp" android:letterSpacing="0.12" />
-        <TextView android:id="@+id/skinName" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:text="?attr/skinTitle" android:textSize="21sp"
-            android:textStyle="bold" android:textColor="@color/text" />
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="6dp"
-            android:layout_marginTop="11dp">
-            <View android:layout_width="30dp" android:layout_height="match_parent" android:background="?attr/colorPrimary" />
-            <View android:layout_width="16dp" android:layout_height="match_parent" android:layout_marginStart="3dp"
-                android:background="?attr/colorSecondary" />
-            <View android:layout_width="10dp" android:layout_height="match_parent" android:layout_marginStart="3dp"
-                android:background="?attr/colorTertiary" />
+    android:layout_columnWeight="1" android:layout_gravity="fill_horizontal" android:clickable="true"
+    android:focusable="true" app:cardCornerRadius="12dp" app:cardElevation="0dp"
+    app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp" app:cardBackgroundColor="?attr/colorSurface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:paddingHorizontal="17dp" android:baselineAligned="false">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="20dp"
+                android:gravity="center_vertical" android:maxLines="1" android:text="?attr/skinCode"
+                android:textColor="?attr/colorPrimary" android:fontFamily="sans-serif-black"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="13sp" android:letterSpacing="0.14" />
+            <TextView android:id="@+id/skinName" android:layout_width="match_parent" android:layout_height="34dp"
+                android:gravity="center_vertical" android:maxLines="1" android:text="?attr/skinTitle"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp"
+                android:autoSizeMaxTextSize="23sp" android:textStyle="bold" android:textColor="@color/text" />
+            <ImageView android:layout_width="40dp" android:layout_height="15dp"
+                android:src="@drawable/ic_livery" android:layout_marginTop="6dp"
+                android:scaleType="fitStart" android:importantForAccessibility="no" />
         </LinearLayout>
+        <com.example.racerstats.appearance.PalettePreview
+            android:layout_width="0dp" android:layout_height="76dp" android:layout_weight="1.35"
+            android:layout_marginStart="6dp" android:importantForAccessibility="no" />
     </LinearLayout>
-    <ImageView android:id="@+id/selectedMark" android:layout_width="28dp" android:layout_height="28dp"
+    <ImageView android:id="@+id/selectedMark" android:layout_width="21dp" android:layout_height="21dp"
         android:layout_margin="10dp" android:layout_gravity="end|top" android:src="@drawable/ic_skin_selected"
         android:contentDescription="@string/appearance_active" />
 </com.google.android.material.card.MaterialCardView>

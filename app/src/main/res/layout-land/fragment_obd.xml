@@ -3,20 +3,20 @@
     android:paddingHorizontal="14dp" android:clipToPadding="false" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:baselineAligned="false"
-        android:paddingVertical="6dp" android:gravity="center_vertical">
+        android:paddingVertical="3dp" android:gravity="center_vertical">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical">
             <include android:id="@+id/cluster" layout="@layout/obd_cluster" />
+            <TextView android:id="@+id/obdHint" style="@style/ObdCaption"
+                android:layout_width="match_parent" android:gravity="center"
+                android:paddingTop="3dp" android:text="@string/obd_hint" />
             <include android:id="@+id/actions" layout="@layout/obd_actions"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                android:layout_marginTop="6dp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp">
             <include android:id="@+id/metrics" layout="@layout/obd_metrics" />
-            <TextView android:id="@+id/obdHint" style="@style/ObdCaption"
-                android:layout_width="match_parent" android:gravity="center"
-                android:paddingVertical="8dp" android:text="@string/obd_hint" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

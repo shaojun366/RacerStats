@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="obd_band_height">33dp</dimen>
+    <dimen name="obd_table_gap">14dp</dimen>
+    <dimen name="obd_metric_height">67dp</dimen>
+    <dimen name="obd_metric_value">33dp</dimen>
+</resources>
