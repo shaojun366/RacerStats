@@ -16,7 +16,8 @@ internal data class Dashboard(
     val phase: Phase = Phase.IDLE,
     val readings: Readings = Readings(),
     val supported: Set<Pid> = emptySet(),
-    val issue: Issue? = null
+    val issue: Issue? = null,
+    val peaks: Peaks = Peaks()
 ) {
     val isConnectedOrConnecting get() = phase == Phase.LIVE || phase == Phase.SEARCHING || phase == Phase.CONNECTING
 }

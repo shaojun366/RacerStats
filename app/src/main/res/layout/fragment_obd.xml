@@ -5,7 +5,7 @@
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:paddingHorizontal="16dp" android:clipToPadding="false" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="6dp">
+            android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="4dp">
             <include android:id="@+id/cluster" layout="@layout/obd_cluster" />
             <include android:id="@+id/metrics" layout="@layout/obd_metrics" />
         </LinearLayout>

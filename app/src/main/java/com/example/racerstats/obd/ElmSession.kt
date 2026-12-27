@@ -28,6 +28,8 @@ internal class ElmSession(private val request: suspend (String) -> String) {
             }
             codes += page
         }
+        // Poll a single throttle channel. The relative signal has a different zero point.
+        if (Pid.THROTTLE.code in codes) codes.remove(Pid.RELATIVE_THROTTLE.code)
         return Pid.entries.filterTo(mutableSetOf()) { it.code in codes }
             .ifEmpty { throw ElmFailure(Issue.NO_SENSORS) }
     }

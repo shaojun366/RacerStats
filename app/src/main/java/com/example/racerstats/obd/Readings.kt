@@ -1,9 +1,17 @@
 package com.example.racerstats.obd
 
+internal sealed interface Pressure {
+    data class Boost(val bar: Double) : Pressure
+    data class Manifold(val kpa: Double) : Pressure
+}
+
 internal data class Readings(
     val values: Map<Pid, Double> = emptyMap(),
     val adapterVolts: Double? = null
 ) {
+    val pressure: Pressure?
+        get() = boostBar?.let { Pressure.Boost(it) } ?: values[Pid.MAP]?.let { Pressure.Manifold(it) }
+
     // Gauge pressure in bar. Vacuum is a valid negative reading. Never assume sea level.
     val boostBar: Double?
         get() {

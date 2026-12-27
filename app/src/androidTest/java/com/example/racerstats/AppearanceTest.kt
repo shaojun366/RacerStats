@@ -1,17 +1,18 @@
 package com.example.racerstats
 
+import android.content.Context
 import android.graphics.drawable.AdaptiveIconDrawable
-import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.view.View
-import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
@@ -22,7 +23,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.racerstats.obd.ElmLink
 import com.example.racerstats.obd.ObdViewModel
 import com.example.racerstats.obd.Phase
-import com.example.racerstats.obd.VehicleProfile
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -46,11 +46,29 @@ class AppearanceTest {
         if (Build.VERSION.SDK_INT >= 33) assertNotNull((icon as AdaptiveIconDrawable).monochrome)
     }
 
+    @Test fun upgradeKeepsTheSelectedColorFamily() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+        val previous = prefs.getString("skin", null)
+        try {
+            for ((key, series) in listOf(
+                "asuka" to "EMBER", "unit01" to "PULSE", "zero" to "GLACIER", "gt" to "NIGHT"
+            )) {
+                prefs.edit { putString("skin", key) }
+                ActivityScenario.launch(MainActivity::class.java).use {
+                    onView(withId(R.id.activeSeries)).check(matches(withText(series)))
+                }
+            }
+        } finally {
+            prefs.edit { putString("skin", previous) }
+        }
+    }
+
     @Test fun settingsOffersAllFourSkins() {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(allOf(withContentDescription("设置"), isDisplayed())).perform(click())
             onView(withText("界面皮肤")).check(matches(isDisplayed()))
-            for (name in listOf("明日香红", "初号机紫", "零号机蓝", "夜赛黑金")) {
+            for (name in listOf("熔岩红", "脉冲紫", "冰川蓝", "夜赛黑金")) {
                 onView(withText(name)).check(matches(isEnabled()))
             }
         }
@@ -58,41 +76,32 @@ class AppearanceTest {
 
     @Test fun changingSkinUpdatesTheBrandAndSurvivesRelaunch() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            selectSkin("初号机紫")
-            onView(withId(R.id.activeSeries)).check(matches(withText("UNIT 01")))
+            selectSkin("脉冲紫")
+            onView(withId(R.id.activeSeries)).check(matches(withText("PULSE")))
         }
         ActivityScenario.launch(MainActivity::class.java).use {
-            onView(withId(R.id.activeSeries)).check(matches(withText("UNIT 01")))
-            selectSkin("明日香红")
-            onView(withId(R.id.activeSeries)).check(matches(withText("UNIT 02")))
+            onView(withId(R.id.activeSeries)).check(matches(withText("PULSE")))
+            selectSkin("熔岩红")
+            onView(withId(R.id.activeSeries)).check(matches(withText("EMBER")))
         }
     }
 
-    @Test fun nightArtworkFollowsTheVehicleAcrossRecreation() {
+    @Test fun settingsAndHeaderShareTheSelectedInstrumentPalette() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             selectSkin("夜赛黑金")
-            fun verifyBanner(expected: Int) {
-                onView(withId(R.id.activeSeries)).check(matches(withText("NIGHT GT")))
-                scenario.onActivity {
-                    val actual = it.findViewById<ImageView>(R.id.brandArt).drawable as BitmapDrawable
-                    val artwork = it.getDrawable(expected) as BitmapDrawable
-                    assertTrue("Wrong vehicle in banner", artwork.bitmap.sameAs(actual.bitmap))
-                }
-            }
-            scenario.onActivity { ViewModelProvider(it)[ObdViewModel::class.java].selectVehicle(VehicleProfile.TURBO_992) }
-            verifyBanner(R.drawable.skin_gt_992)
+            onView(withId(R.id.activeSeries)).check(matches(withText("NIGHT")))
             scenario.recreate()
-            verifyBanner(R.drawable.skin_gt_992)
-            scenario.onActivity { ViewModelProvider(it)[ObdViewModel::class.java].selectVehicle(VehicleProfile.GHIBLI) }
-            verifyBanner(R.drawable.skin_gt)
-            selectSkin("明日香红")
+            onView(withId(R.id.activeSeries)).check(matches(withText("NIGHT")))
+            onView(allOf(withContentDescription("设置"), isDisplayed())).perform(click())
+            onView(withText("夜赛黑金")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("熔岩红")).perform(scrollTo(), click())
         }
     }
 
     @Test fun everyTabUsesTheChosenLivery() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val colors = mutableSetOf<Int>()
-            for (name in listOf("夜赛黑金", "初号机紫", "零号机蓝", "明日香红")) {
+            for (name in listOf("夜赛黑金", "脉冲紫", "冰川蓝", "熔岩红")) {
                 selectSkin(name)
                 var primary = 0
                 scenario.onActivity {
@@ -142,7 +151,7 @@ class AppearanceTest {
                 monitor.connect { adapter }
             }
             withTimeout(5_000) { monitor.state.first { it.phase == Phase.LIVE } }
-            for (skin in listOf("初号机紫", "明日香红")) {
+            for (skin in listOf("脉冲紫", "熔岩红")) {
                 selectSkin(skin)
                 onView(withId(R.id.obdRpm)).check(matches(withText("3000")))
                 onView(withId(R.id.obdStatus)).check(matches(withText(R.string.obd_live)))
@@ -155,6 +164,11 @@ class AppearanceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.btnStart)).check(matches(isDisplayed()))
             onView(withId(R.id.tvLapTime)).check(matches(isDisplayed()))
+            val config = InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration
+            if (config.screenHeightDp >= 730 && config.fontScale <= 1f) {
+                onView(withId(R.id.tvSpeed)).check(matches(isCompletelyDisplayed()))
+                onView(withId(R.id.vmaxContainer)).check(matches(isCompletelyDisplayed()))
+            }
             for ((tab, list) in listOf(R.id.nav_review to R.id.recyclerLaps, R.id.nav_track to R.id.rvTracks)) {
                 scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = tab }
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
@@ -192,14 +206,14 @@ class AppearanceTest {
                 previous = session.history.value.orEmpty().toList()
                 session.start()
             }
-            selectSkin("零号机蓝")
+            selectSkin("冰川蓝")
             onView(withId(R.id.btnStart)).check(matches(withText(R.string.pause)))
             var elapsed = 0L
             scenario.onActivity {
                 elapsed = ViewModelProvider(it)[SessionViewModel::class.java].timer.lapElapsed
                 assertTrue(elapsed > 0)
             }
-            selectSkin("明日香红")
+            selectSkin("熔岩红")
             scenario.onActivity {
                 val session = ViewModelProvider(it)[SessionViewModel::class.java]
                 assertTrue(session.timer.isRunning)

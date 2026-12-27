@@ -1,8 +1,7 @@
 <resources>
-    <dimen name="brand_height">54dp</dimen>
-    <dimen name="brand_art_width">330dp</dimen>
+    <dimen name="brand_height">50dp</dimen>
     <dimen name="navigation_height">64dp</dimen>
-    <dimen name="skin_card_height">103dp</dimen>
+    <dimen name="skin_card_height">102dp</dimen>
     <dimen name="page_vertical_inset">8dp</dimen>
     <dimen name="summary_inset">12dp</dimen>
     <dimen name="summary_gap">10dp</dimen>
@@ -28,13 +27,4 @@
     <dimen name="action_inset">0dp</dimen>
     <dimen name="track_empty_inset">8dp</dimen>
     <dimen name="settings_inset">8dp</dimen>
-    <style name="SettingsHeader">
-        <item name="android:orientation">horizontal</item>
-    </style>
-    <style name="SettingsToolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:layout_width">wrap_content</item>
-    </style>
-    <style name="SettingsVehicle">
-        <item name="android:layout_marginVertical">4dp</item>
-    </style>
 </resources>

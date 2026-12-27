@@ -11,6 +11,23 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ElmTest {
+    @Test fun negotiatesRelativeThrottleOnlyWhenAbsoluteThrottleIsMissing() = runBlocking {
+        suspend fun detect(page: String): Set<Pid> = ElmSession { command ->
+            when (command) {
+                "ATZ" -> "ELM327"
+                "0100" -> page
+                "0120" -> "41 20 00 00 00 01"
+                "0140" -> "41 40 08 00 00 00"
+                else -> "OK"
+            }
+        }.initialize()
+
+        val fallback = detect("41 00 10 05 00 01")
+        assertEquals(setOf(Pid.LOAD, Pid.MAF, Pid.ADVANCE, Pid.RELATIVE_THROTTLE), fallback)
+        assertEquals(60.0, Pid.RELATIVE_THROTTLE.decode("414599"))
+        assertEquals(setOf(Pid.THROTTLE), detect("41 00 00 00 80 01"))
+    }
+
     @Test fun framesOneRequestPerPromptAndFailsOnTruncation() {
         val input = ByteArrayInputStream("010D\r41 0D 42\r>\r\n41 05 72\r>410D41".toByteArray())
         val output = ByteArrayOutputStream()

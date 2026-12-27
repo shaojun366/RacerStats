@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="@dimen/obd_band_height"
+    android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:id="@+id/bandLabel" style="@style/ObdCaption" android:layout_width="78dp" android:layout_marginEnd="5dp"
+        android:layout_height="match_parent" android:gravity="center_vertical" android:maxLines="1"
+        android:textColor="?attr/colorOnSurface" android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" />
+    <ProgressBar android:id="@+id/level" style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="0dp" android:layout_height="9dp" android:layout_weight="1"
+        android:max="100" android:progressDrawable="@drawable/obd_bar" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/bandValue" style="@style/ObdNumber" android:layout_width="44dp"
+        android:layout_height="match_parent" android:gravity="end|center_vertical" android:paddingEnd="2dp"
+        android:paddingStart="2dp" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="21sp" />
+    <TextView style="@style/ObdCaption" android:layout_marginStart="2dp"
+        android:fontFamily="monospace" android:text="@string/obd_percent" />
+</LinearLayout>

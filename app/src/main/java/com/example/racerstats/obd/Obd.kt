@@ -2,10 +2,14 @@ package com.example.racerstats.obd
 
 /** SAE J1979 current data. Keep the command set closed to vehicle writes. */
 internal enum class Pid(val code: Int, private val bytes: Int = 1) {
-    RPM(0x0C, 2), SPEED(0x0D), MAP(0x0B), THROTTLE(0x11),
-    BARO(0x33), COOLANT(0x05), OIL(0x5C), VOLTAGE(0x42, 2), INTAKE(0x0F);
+    RPM(0x0C, 2), SPEED(0x0D), MAP(0x0B), THROTTLE(0x11), LOAD(0x04),
+    BARO(0x33), COOLANT(0x05), OIL(0x5C), VOLTAGE(0x42, 2), INTAKE(0x0F),
+    ADVANCE(0x0E), MAF(0x10, 2), RELATIVE_THROTTLE(0x45);
 
-    val fast: Boolean get() = this == RPM || this == SPEED || this == MAP || this == THROTTLE
+    val fast: Boolean get() = when (this) {
+        RPM, SPEED, MAP, THROTTLE, RELATIVE_THROTTLE, LOAD -> true
+        else -> false
+    }
 
     fun decode(reply: String): Double? {
         val raw = payloads(reply, code, bytes).firstOrNull() ?: return null
@@ -14,7 +18,9 @@ internal enum class Pid(val code: Int, private val bytes: Int = 1) {
             SPEED, BARO, MAP -> raw.toDouble()
             COOLANT, INTAKE, OIL -> raw - 40.0
             VOLTAGE -> raw / 1000.0
-            THROTTLE -> raw * 100.0 / 255.0
+            THROTTLE, RELATIVE_THROTTLE, LOAD -> raw * 100.0 / 255.0
+            ADVANCE -> raw / 2.0 - 64.0
+            MAF -> raw / 100.0
         }
     }
 }

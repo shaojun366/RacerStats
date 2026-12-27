@@ -5,7 +5,7 @@
         android:text="@string/live_title" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/text" />
     <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectTrack"
         style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp"
+        android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="4dp"
         android:text="@string/manual_track_selection" android:maxLines="1" android:ellipsize="end"
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp"
         android:autoSizeStepGranularity="1sp"

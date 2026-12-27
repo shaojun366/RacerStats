@@ -1,13 +1,15 @@
 <resources>
     <string name="obd_title">车况</string>
-    <string name="obd_model">GHIBLI</string>
-    <string name="obd_vehicle">MASERATI  /  2015</string>
+    <dimen name="obd_digits_height">68dp</dimen>
+    <string name="obd_relative_throttle">相对节气门</string>
     <string name="obd_idle">未连接</string>
     <string name="obd_demo_status">演示数据</string>
     <string name="obd_connecting">连接中</string>
     <string name="obd_searching">等待读数</string>
     <string name="obd_live">实时监测</string>
     <string name="obd_error">连接中断</string>
+    <string name="obd_reset_peaks">重置峰值</string>
+    <string name="obd_peak">峰值 %1$s</string>
     <string name="obd_speed">车速</string>
     <string name="obd_rpm">转速</string>
     <string name="obd_speed_unit">km/h</string>
@@ -15,6 +17,12 @@
     <string name="obd_boost">增压估算</string>
     <string name="obd_throttle">节气门开度</string>
     <string name="obd_coolant">冷却液温度</string>
+    <string name="obd_percent" translatable="false">%</string>
+    <string name="obd_load">发动机负荷</string>
+    <string name="obd_advance">点火提前角</string>
+    <string name="obd_flow">进气流量</string>
+    <string name="obd_boost_peak">增压峰值</string>
+    <string name="obd_manifold_peak">绝压峰值</string>
     <string name="obd_oil">机油温度</string>
     <string name="obd_intake">进气温度</string>
     <string name="obd_voltage">ECU 电压</string>
@@ -41,7 +49,20 @@
     <string name="obd_err_wifi">请先连接适配器的 Wi-Fi 热点。</string>
     <string name="obd_err_lost">适配器连接中断，请重新连接。</string>
     <string name="obd_err_permission">需要附近设备权限，请在应用设置中允许。</string>
-    <string name="obd_choose">选择连接方式</string>
+    <string name="obd_choose">连接 ELM327</string>
+    <string name="obd_pair_heading">经典蓝牙 · 常见设备名</string>
+    <string name="obd_pair_names" translatable="false">OBDII / OBD2 / ELM327</string>
+    <string name="obd_pair_code">常见配对码　1234 或 0000</string>
+    <string name="obd_pair_note">请以适配器标签或说明书为准。首次使用先在系统蓝牙设置中配对，再回来选择设备。BLE 可直接搜索。</string>
+    <style name="AdapterChoice" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="cornerRadius">8dp</item>
+    </style>
     <string name="obd_classic">经典蓝牙 · 已配对设备</string>
     <string name="obd_ble">低功耗蓝牙 · 搜索 BLE 设备</string>
     <string name="obd_ble_scan">正在搜索 BLE 设备…</string>
@@ -57,7 +78,7 @@
     <string name="obd_settings_location">定位设置</string>
     <string name="obd_app_settings">应用设置</string>
     <string name="obd_no_bluetooth">此设备不支持经典蓝牙，请使用 Wi-Fi。</string>
-    <string name="obd_pair_first">请打开蓝牙，在系统设置中与 ELM327 配对，再回到这里连接。</string>
+    <string name="obd_pair_first">未找到已配对设备。请在系统蓝牙设置中查找 OBDII、OBD2 或 ELM327。常见配对码为 1234 或 0000，以适配器说明为准。配对后返回这里连接。</string>
     <string name="obd_unknown">未命名设备</string>
     <string name="obd_wifi_title">连接 Wi-Fi 适配器</string>
     <string name="obd_wifi_hint">请先在系统设置中连接 ELM327 的热点。地址和端口以适配器说明为准。</string>
@@ -68,9 +89,7 @@
     <string name="obd_port">端口</string>
     <string name="obd_invalid_address">请输入有效的局域网 IPv4 地址和端口（1–65535）。</string>
     <string name="obd_manifold">歧管绝压</string>
-    <string name="obd_pressure_na">自然吸气车型显示进气歧管绝对压力（kPa），不需要大气压读数。</string>
-    <string name="obd_pressure_boost">增压估算（bar）=（歧管绝压 − 大气压）÷ 100。两项都要有实测读数（kPa）。负值表示歧管内的压力低于大气压。</string>
-    <string name="obd_details_text">%1$s\n\n仅读取标准 OBD-II 实时数据。车型由你选择，可用项目取决于车辆。\n\n%2$s\n\n横线表示暂无有效读数。优先显示控制模块电压，若车辆不支持，尝试读取适配器输入电压并另行标注。\n\n转速刻度为千转/分，颜色不代表车辆的转速限制。切换标签页或退到后台会断开连接。请停车后操作。</string>
+    <string name="obd_details_text">每次连接都会重新检测车辆支持的标准 OBD-II 数据，无需指定车型。横线表示当前没有有效读数。\n\n增压估算（bar）=（歧管绝压 − 大气压）÷ 100。缺少有效大气压时，直接显示歧管绝压（kPa）。\n\n节气门位置与油门踏板位置不同。若仅支持相对节气门，会另行标注。发动机负荷为 ECU 计算值。进气流量按质量显示（g/s）。\n\n车辆未报告控制模块电压时，尝试读取适配器电压。\n\n转速条单位为千转/分。色带仅指示显示范围，不代表原厂转速限制。下方短线标记本次峰值。断开连接或退出演示后峰值清空。切换标签页或退到后台会断开连接。请停车后操作。</string>
     <string name="obd_missing">--</string>
     <string name="obd_unsupported">车辆未报告</string>
     <string name="obd_no_reading">暂无数据</string>
@@ -101,14 +120,15 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:layout_marginTop">8dp</item>
         <item name="android:baselineAligned">false</item>
     </style>
     <style name="ObdAction" parent="Widget.Material3.Button">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">52dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:paddingHorizontal">8dp</item>
         <item name="android:insetTop">2dp</item>

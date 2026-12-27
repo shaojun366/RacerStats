@@ -3,44 +3,27 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical">
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/brandBar" android:layout_width="match_parent" android:layout_height="@dimen/brand_height"
-        android:background="?android:attr/colorBackground">
-        <ImageView android:id="@+id/brandArt" android:layout_width="0dp" android:layout_height="match_parent"
-            app:layout_constraintWidth_max="@dimen/brand_art_width" app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintHorizontal_bias="1"
-            android:src="?attr/skinArtwork" android:scaleType="centerCrop" android:foreground="@drawable/skin_scrim"
-            android:importantForAccessibility="no" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginStart="18dp" android:orientation="vertical"
-            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/settings"
-            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:maxWidth="148dp" android:textSize="23sp" android:maxLines="1" android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="13sp" android:autoSizeMaxTextSize="23sp" android:autoSizeStepGranularity="1sp"
-                android:text="@string/brand_wordmark" android:fontFamily="sans-serif-black"
-                android:textColor="@color/text" android:textStyle="italic"
-                android:includeFontPadding="false" android:letterSpacing="0.025"
-                app:drawableStartCompat="@drawable/ic_brand" android:drawablePadding="7dp"
-                app:drawableTint="?attr/colorPrimary" />
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:gravity="center_vertical" android:layout_marginTop="3dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/brand_caption" android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary" android:textSize="11sp" android:letterSpacing="0.1" />
-                <View android:layout_width="12dp" android:layout_height="1dp" android:layout_marginHorizontal="7dp"
-                    android:background="?attr/colorPrimary" />
-                <TextView android:id="@+id/activeSeries" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="?attr/skinCode" android:fontFamily="sans-serif-medium" android:letterSpacing="0.18"
-                    android:textColor="?attr/colorPrimary" android:textSize="11sp" />
-            </LinearLayout>
-        </LinearLayout>
+    <LinearLayout android:id="@+id/brandBar" android:layout_width="match_parent"
+        android:layout_height="@dimen/brand_height" android:gravity="center_vertical"
+        android:paddingStart="18dp" android:paddingEnd="8dp" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp"
+            android:gravity="center_vertical" android:maxLines="1" android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="21sp" android:autoSizeStepGranularity="1sp"
+            android:text="@string/brand_wordmark" android:fontFamily="sans-serif-black" android:textColor="@color/text"
+            android:textStyle="italic" android:includeFontPadding="false" android:letterSpacing="0.03"
+            android:contentDescription="@string/brand_caption"
+            app:drawableStartCompat="@drawable/ic_brand" android:drawablePadding="8dp"
+            app:drawableTint="?attr/colorPrimary" />
+        <TextView android:id="@+id/activeSeries" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="?attr/skinCode" android:fontFamily="sans-serif-medium" android:letterSpacing="0.14"
+            android:textColor="?attr/colorPrimary" android:textSize="11sp" android:maxLines="1"
+            app:drawableEndCompat="@drawable/ic_livery" android:drawablePadding="9dp" />
+        <View android:layout_width="1dp" android:layout_height="20dp" android:layout_marginStart="14dp"
+            android:layout_marginEnd="4dp" android:background="?attr/colorOutlineVariant" />
         <ImageButton android:id="@+id/settings" android:layout_width="48dp" android:layout_height="48dp"
-            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" android:layout_marginEnd="8dp"
-            android:foreground="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_settings"
-            android:background="@drawable/gear_inset" android:contentDescription="@string/settings" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_settings"
+            app:tint="?attr/colorOnSurface" android:contentDescription="@string/settings" />
+    </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" />
     <androidx.viewpager2.widget.ViewPager2 android:id="@+id/viewPager"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
