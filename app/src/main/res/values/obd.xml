@@ -1,11 +1,4 @@
 <resources>
-    <color name="obd_background">#0E0C17</color>
-    <color name="obd_panel">#1B1829</color>
-    <color name="obd_line">#3A334D</color>
-    <color name="obd_muted">#BAB3CD</color>
-    <color name="obd_violet">#B291FF</color>
-    <color name="obd_green">#BDFF50</color>
-    <color name="obd_orange">#FF9851</color>
     <string name="obd_title">车况</string>
     <string name="obd_model">GHIBLI</string>
     <string name="obd_vehicle">MASERATI  /  2015</string>
@@ -74,7 +67,10 @@
     <string name="obd_ip">局域网 IPv4 地址</string>
     <string name="obd_port">端口</string>
     <string name="obd_invalid_address">请输入有效的局域网 IPv4 地址和端口（1–65535）。</string>
-    <string name="obd_details_text">此页只读取 OBD-II 实时数据。车型为 2015 款 Ghibli 的显示配置，实际可用项目由车辆决定。\n\n增压估算（bar）=（进气歧管绝对压力 − 大气压）/ 100，压力单位为 kPa。负值表示进气歧管内的压力低于大气压。\n\n横线表示尚无有效读数。电压优先取自控制模块。车辆未提供该项目时，尝试读取适配器输入电压并另行标注。转速刻度单位为千转/分，颜色不代表车辆的转速限制。\n\n切换标签页或退到后台会断开连接。请停车后操作。</string>
+    <string name="obd_manifold">歧管绝压</string>
+    <string name="obd_pressure_na">自然吸气车型显示进气歧管绝对压力（kPa），不需要大气压读数。</string>
+    <string name="obd_pressure_boost">增压估算（bar）=（歧管绝压 − 大气压）÷ 100。两项都要有实测读数（kPa）。负值表示歧管内的压力低于大气压。</string>
+    <string name="obd_details_text">%1$s\n\n仅读取标准 OBD-II 实时数据。车型由你选择，可用项目取决于车辆。\n\n%2$s\n\n横线表示暂无有效读数。优先显示控制模块电压，若车辆不支持，尝试读取适配器输入电压并另行标注。\n\n转速刻度为千转/分，颜色不代表车辆的转速限制。切换标签页或退到后台会断开连接。请停车后操作。</string>
     <string name="obd_missing">--</string>
     <string name="obd_unsupported">车辆未报告</string>
     <string name="obd_no_reading">暂无数据</string>
@@ -82,7 +78,7 @@
     <style name="ObdCaption">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/obd_muted</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">12sp</item>
     </style>
     <style name="ObdNumber">

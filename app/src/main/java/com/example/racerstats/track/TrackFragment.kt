@@ -2,36 +2,38 @@ package com.example.racerstats.track
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
-import com.example.racerstats.location.PermissionManager
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import com.example.racerstats.R
+import com.example.racerstats.appearance.skinMuted
+import com.example.racerstats.appearance.skinPrimary
 import com.example.racerstats.databinding.FragmentTrackBinding
+import com.example.racerstats.location.PermissionManager
+import com.example.racerstats.maps.MapSupport
+import com.example.racerstats.maps.addTrackPolylines
 import com.example.racerstats.track.model.GpsPoint
 import com.example.racerstats.track.model.TrackEditEvent
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.example.racerstats.maps.MapSupport
-import com.example.racerstats.maps.addTrackPolylines
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -453,12 +455,12 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
 
     private fun showLineSettingInstructions(messageResId: Int) {
         binding.lineInstructions.setText(messageResId)
-        binding.lineInstructions.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
+        binding.lineInstructions.setTextColor(requireContext().skinPrimary)
     }
 
     private fun hideLineSettingInstructions() {
         binding.lineInstructions.setText(R.string.recording_help)
-        binding.lineInstructions.setTextColor(ContextCompat.getColor(requireContext(), R.color.muted))
+        binding.lineInstructions.setTextColor(requireContext().skinMuted)
     }
 
     private fun showSnackbar(message: String) {

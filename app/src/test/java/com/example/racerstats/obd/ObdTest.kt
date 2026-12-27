@@ -18,6 +18,17 @@ class ObdTest {
         }
     }
 
+    @Test fun acceptsPaddedSingleFrameCanOnlyWhenThePciLengthMatches() {
+        // 9000 rpm, plus the padding some CAN adapters leave on after the payload.
+        assertEquals(9000.0, Pid.RPM.decode("7E8 04 41 0C 8C A0 00 00 00"))
+        assertEquals(9000.0, Pid.RPM.decode("18 DA F1 10 04 41 0C 8C A0 AA AA AA"))
+        assertEquals(setOf(12), supportedCodes(0, "7E8 06 41 00 00 10 00 00 55"))
+        for (frame in listOf("7E8 03 41 0C 8C A0 00 00 00", "7E8 04 41 0C 8C A0 00",
+            "41 0C 8C A0 00 00 00", "7E8 04 41 0C 8C A0 00 00 ??")) {
+            assertEquals(null, Pid.RPM.decode(frame))
+        }
+    }
+
     @Test fun standardCurrentDataInDashboardUnits() {
         assertEquals(0.0, Pid.SPEED.decode("41 0D 00"))
         assertEquals(100.0, Pid.SPEED.decode("410D64"))

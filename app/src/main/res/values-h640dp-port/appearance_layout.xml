@@ -1,0 +1,18 @@
+<resources>
+    <dimen name="brand_height">82dp</dimen>
+    <dimen name="navigation_height">80dp</dimen>
+    <dimen name="page_vertical_inset">20dp</dimen>
+    <dimen name="summary_inset">20dp</dimen>
+    <dimen name="summary_gap">24dp</dimen>
+    <style name="LiveHeading">
+        <item name="android:visibility">visible</item>
+    </style>
+    <style name="LibrarySummary">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <dimen name="nav_padding_top">12dp</dimen>
+    <dimen name="nav_padding_bottom">16dp</dimen>
+    <dimen name="action_inset">8dp</dimen>
+    <dimen name="track_empty_inset">24dp</dimen>
+</resources>

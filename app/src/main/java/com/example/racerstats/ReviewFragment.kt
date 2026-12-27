@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.databinding.FragmentReviewBinding
 import com.example.racerstats.history.summarizeLaps
 import java.text.SimpleDateFormat
@@ -120,7 +121,7 @@ class ReviewFragment : Fragment(R.layout.fragment_review) {
             holder.track.text = if (lap.trackId != null) context.getString(R.string.automatic_lap_label, lap.trackName ?: "未命名赛道")
                 else context.getString(R.string.manual_lap_label)
             holder.time.setTextColor(ContextCompat.getColor(context, if (lap.duration == best) R.color.good else R.color.text))
-            holder.delta.setTextColor(ContextCompat.getColor(context, if (lap.duration == best) R.color.good else R.color.muted))
+            holder.delta.setTextColor(if (lap.duration == best) context.getColor(R.color.good) else context.skinMuted)
         }
     }
 

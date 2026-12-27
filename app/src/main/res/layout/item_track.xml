@@ -5,8 +5,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:layout_marginBottom="12dp" android:clickable="true" android:focusable="true"
-    app:cardBackgroundColor="@color/card" app:cardCornerRadius="20dp"
-    app:cardElevation="0dp" app:strokeColor="@color/line" app:strokeWidth="1dp">
+    app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp"
+    app:cardElevation="0dp" app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp">
         <TextView android:id="@+id/tvTrackName"
@@ -21,15 +21,15 @@
             android:layout_marginTop="-8dp" android:layout_marginEnd="-8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/more_options" android:src="@drawable/ic_more_vert"
-            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:tint="@color/muted" />
+            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:tint="?attr/colorOnSurfaceVariant" />
         <TextView android:id="@+id/tvLength" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:textColor="@color/accent" android:textSize="24sp"
+            android:layout_marginTop="18dp" android:textColor="?attr/colorPrimary" android:textSize="24sp"
             android:fontFamily="monospace" android:maxLines="1" app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="16sp" app:autoSizeMaxTextSize="24sp"
             app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvTrackName" tools:text="1.280 km" />
         <TextView android:id="@+id/tvLastUsed" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:textColor="@color/muted" android:textSize="12sp"
+            android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp"
             app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvLength" tools:text="创建于 2026/10/28" />
     </androidx.constraintlayout.widget.ConstraintLayout>
