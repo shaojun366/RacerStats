@@ -1,4 +1,7 @@
 <resources>
+    <dimen name="rail_brand">38dp</dimen>
+    <dimen name="rail_item">50dp</dimen>
+    <dimen name="cockpit_inset">8dp</dimen>
     <dimen name="brand_height">56dp</dimen>
     <dimen name="navigation_height">68dp</dimen>
     <dimen name="skin_card_height">122dp</dimen>

@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 import java.util.UUID
 import android.graphics.Bitmap
 import java.io.File
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 
 @RunWith(AndroidJUnit4::class)
 class AutomaticTimingIntegrationTest {
@@ -108,7 +108,7 @@ class AutomaticTimingIntegrationTest {
                 SystemClock.sleep(100)
                 capturePreview("automatic-live.png")
                 scenario.onActivity { activity ->
-                    activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_review
+                    activity.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_review
                 }
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
                 SystemClock.sleep(100)
@@ -121,6 +121,13 @@ class AutomaticTimingIntegrationTest {
                     assertTrue(lap.isAutomatic)
                     assertTrue(lap.duration >= 3_000)
                     assertEquals(lap.duration, model.bestLapForTrack(track.id))
+                    // A change of receiver inside a lap is a discontinuity, even without a time gap.
+                    assertTrue(model.timer.isRunning)
+                    model.onLocationData(LocationManager.LocationData(SystemClock.elapsedRealtime(),
+                        6 / metres, 0.0, 20f, 1f, 0.0, 0f, LocationManager.Source.DRAGY_PRO))
+                    assertTrue(model.isWaitingForStart)
+                    assertFalse(model.timer.isRunning)
+                    assertEquals(1, model.history.value!!.size)
                     model.pause()
                     assertTrue(model.isPaused)
                     model.resume()

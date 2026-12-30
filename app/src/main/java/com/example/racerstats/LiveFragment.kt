@@ -13,7 +13,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.databinding.FragmentLiveBinding
-import com.example.racerstats.location.LocationManager
+import com.example.racerstats.location.openReceiver
+import com.example.racerstats.location.label
+import com.example.racerstats.location.summary
+import com.example.racerstats.obd.ObdViewModel
+import com.example.racerstats.obd.Phase
+import androidx.core.view.isVisible
 import com.example.racerstats.location.PermissionManager
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.delay
@@ -22,6 +27,7 @@ import java.util.Locale
 
 class LiveFragment : Fragment(R.layout.fragment_live) {
     private val model: SessionViewModel by activityViewModels()
+    private val instruments: ObdViewModel by activityViewModels()
     private val permissions = PermissionManager(this)
     private var _binding: FragmentLiveBinding? = null
     private val binding get() = _binding!!
@@ -29,6 +35,16 @@ class LiveFragment : Fragment(R.layout.fragment_live) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentLiveBinding.bind(view)
+        binding.status.tvGpsStatus.setOnClickListener { requireActivity().openReceiver() }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                instruments.state.collect { dashboard ->
+                    binding.status.obdSummary.isVisible = dashboard.phase != Phase.IDLE &&
+                        dashboard.phase != Phase.DEMO
+                    binding.status.obdSummary.showText(dashboard.summary())
+                }
+            }
+        }
         binding.status.btnSelectTrack.setOnClickListener { showTrackSelection() }
         binding.actions.btnStart.setOnClickListener {
             when {
@@ -61,13 +77,15 @@ class LiveFragment : Fragment(R.layout.fragment_live) {
             if (message != null) { showMessage(message); model.consumeNotice() }
         }
         model.location.gnssData.observe(viewLifecycleOwner) { data ->
-            binding.status.chipHz.showText(String.format(Locale.US, "%.1f Hz", data.updateRate))
-            binding.status.chipSats.showText("卫星 ${data.satsUsed}/${data.satsInView}")
-            binding.status.chipAcc.showText(if (data.accuracy > 0) String.format(Locale.US, "±%.1f m", data.accuracy) else "精度 --")
+            binding.status.quality.chipHz.showText(if (data.updateRate > 0f) String.format(Locale.US, "%.1f Hz", data.updateRate) else "-- Hz")
+            binding.status.quality.chipSats.showText(when {
+                data.satsInView > 0 -> "卫星 ${data.satsUsed}/${data.satsInView}"
+                data.satsUsed > 0 -> "卫星 ${data.satsUsed}"
+                else -> getString(R.string.gps_satellites_placeholder)
+            })
+            binding.status.quality.chipAcc.showText(if (data.accuracy > 0) String.format(Locale.US, "±%.1f m", data.accuracy) else "精度 --")
         }
-        model.location.connectionStatus.observe(viewLifecycleOwner) { status ->
-            if (status == LocationManager.ConnectionStatus.ERROR) showMessage("定位不可用，请检查 GPS 和位置权限")
-        }
+        model.location.receiver.observe(viewLifecycleOwner) { render() }
         model.sessionLaps.observe(viewLifecycleOwner) { laps ->
             val best = laps.minByOrNull { it.duration }
             binding.metrics.tvBestLap.text = best?.let { formatLapTime(it.duration) } ?: "--:--.---"
@@ -98,9 +116,9 @@ class LiveFragment : Fragment(R.layout.fragment_live) {
             else -> "准备就绪"
         })
         ui.status.tvGpsStatus.showText(when {
-            !model.hasFreshFix -> "等待 GPS 信号"
-            model.isAutomatic && (model.gpsAccuracy == null || model.gpsAccuracy!! > 20) -> getString(R.string.gps_accuracy_insufficient)
-            else -> "GPS 信号正常"
+            model.isAutomatic && model.hasFreshFix && (model.gpsAccuracy == null || model.gpsAccuracy!! > 20) ->
+                getString(R.string.gps_accuracy_insufficient)
+            else -> model.location.receiver.value?.label() ?: getString(R.string.receiver_open)
         })
         ui.actions.btnStart.showText(when {
             model.canPause -> "暂停"
@@ -121,7 +139,7 @@ class LiveFragment : Fragment(R.layout.fragment_live) {
         ui.actions.btnLap.isEnabled = !model.isAutomatic && timer.isRunning
         ui.actions.btnStop.isEnabled = model.isSessionActive
         val speed = if (model.hasFreshFix) model.speedKmh else 0f
-        ui.metrics.tvSpeed.showText(String.format(Locale.US, "%.1f", speed))
+        ui.metrics.tvSpeed.showText(if (model.hasFreshFix) String.format(Locale.US, "%.1f", speed) else "--")
         ui.metrics.tvVmax.showText(String.format(Locale.US, "%.1f", model.maxSpeedKmh))
         ui.metrics.speedBar.progress = (speed / 350 * 100).toInt().coerceIn(0, 100)
         val comparison = model.comparison.takeIf { model.hasFreshFix }
@@ -156,7 +174,7 @@ class LiveFragment : Fragment(R.layout.fragment_live) {
                 when (which) {
                     0 -> model.selectTrack(null)
                     labels.lastIndex -> requireActivity()
-                        .findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav)
+                        .findViewById<com.google.android.material.navigation.NavigationBarView>(R.id.bottomNav)
                         .selectedItemId = R.id.nav_track
                     else -> model.selectTrack(tracks[which - 1].id)
                 }

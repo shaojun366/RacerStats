@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="32dp"
+    android:orientation="horizontal" android:baselineAligned="false" android:background="@drawable/telemetry_card">
+    <TextView android:id="@+id/chipHz" style="@style/GpsReadout" android:text="@string/gps_rate_placeholder" />
+    <TextView android:id="@+id/chipSats" style="@style/GpsReadout" android:layout_weight="1.24"
+        android:text="@string/gps_satellites_placeholder" />
+    <TextView android:id="@+id/chipAcc" style="@style/GpsReadout" android:text="@string/gps_accuracy_placeholder" />
+</LinearLayout>

@@ -1,0 +1,30 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:baselineAligned="false"
+    android:paddingHorizontal="16dp" android:paddingTop="14dp">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1.12" android:layout_height="144dp"
+        android:orientation="vertical" android:paddingHorizontal="10dp" android:paddingVertical="6dp"
+        android:background="@drawable/obd_tile">
+        <TextView style="@style/CockpitLabel" android:text="@string/obd_choose"
+            android:layout_height="26dp" android:textColor="@color/text" android:textStyle="bold"
+            android:autoSizeMaxTextSize="18sp" />
+        <TextView style="@style/CockpitLabel" android:text="@string/obd_pair_heading"
+            android:textColor="?attr/colorSecondary" />
+        <TextView style="@style/CockpitLabel" android:text="@string/obd_pair_names"
+            android:layout_height="22dp" android:textColor="@color/text" android:textStyle="bold"
+            android:autoSizeMaxTextSize="15sp" />
+        <TextView style="@style/CockpitLabel" android:text="@string/obd_pair_code"
+            android:layout_height="21dp" android:textColor="@color/text" android:autoSizeMaxTextSize="14sp" />
+        <TextView style="@style/CockpitLabel" android:layout_height="0dp" android:layout_weight="1"
+            android:maxLines="3" android:text="@string/obd_pair_note" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:layout_marginStart="10dp" android:orientation="vertical">
+        <com.google.android.material.button.MaterialButton android:id="@+id/classic" style="@style/ReceiverAction"
+            android:layout_height="48dp" android:text="@string/obd_classic" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/ble" style="@style/ReceiverAction"
+            android:layout_height="48dp" android:text="@string/obd_ble" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/wifi" style="@style/ReceiverAction"
+            android:layout_height="48dp" android:text="@string/obd_wifi" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,12 +1,19 @@
 <resources>
-    <string name="maps_unconfigured">本地轨迹模式　·　查看地图接入说明</string>
+    <string name="map_start">高德看起点</string>
+    <string name="map_open">打开高德</string>
+    <string name="map_start_disclosure">将通过高德地图或浏览器查看起点，仅传递起点坐标。离开赤弧会暂停计时和录制，并断开车况连接。</string>
+    <string name="map_missing">未找到能打开高德链接的应用，请安装浏览器后再试。</string>
+    <string name="maps_unconfigured">离线轨迹 · 使用说明</string>
     <string name="maps_setup_title">地图与 GPS</string>
-    <string name="maps_setup_message">当前使用本地轨迹示意。录制后可根据行驶方向生成计时线，预览并保存赛道。要在底图上手动选点，请先接入 Google Maps。\n\n开发者需启用 Maps SDK for Android，在本机构建环境中设置 MAPS_API_KEY，并限制包名及签名证书。配置后重新构建安装，详见项目接入文档。</string>
+    <string name="maps_setup_message">用手机 GPS 或 Dragy Pro 录制至少 100 米，按行驶方向生成计时线并保存。地图朝上为北，轨迹和圈速保存在本机。\n\n查看路线和自动记圈无需密钥。赛道详情里的「高德看起点」可查看起点附近的道路，需要联网。</string>
     <string name="maps_setup_docs">打开接入文档</string>
     <string name="maps_no_browser">未找到浏览器，请在项目 README 中查看 Maps / GPS 接入说明</string>
-    <string name="route_schematic">轨迹示意 · 无底图</string>
+    <string name="route_schematic">本地轨迹</string>
     <string name="route_empty">录制后在这里显示 GPS 轨迹</string>
-    <string name="route_legend">绿色 起点 · 红色 独立终点</string>
+    <string name="route_legend">绿色 起点 · 红色 终点</string>
+    <string name="route_shared_gate">绿色 起终点</string>
+    <string name="route_latest">白点 起点 · 圆环 最新点</string>
+    <string name="route_first">白点 起点</string>
     <string name="route_accessibility">本地轨迹示意图，%d 个轨迹点，朝上为北</string>
     <string name="recording_subtitle">记录路线，再设置起终点线</string>
     <string name="recording_local_subtitle">录满 100 米后，按行驶方向生成计时线</string>

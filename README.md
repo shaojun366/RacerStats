@@ -2,11 +2,20 @@
 
 # 赤弧 RED ARC
 
-用手机 GPS 录制赛道、自动记圈和回顾成绩。通过 ELM327 和标准 OBD-II 接口查看车辆实时数据。
+用手机 GPS 或 Dragy Pro 录制赛道、自动记圈和回顾成绩。通过 ELM327 和标准 OBD-II 接口同时查看车辆数据。录制、画轨迹和计时都无需地图密钥。
 
 Kotlin · XML / ViewBinding · ViewModel · Room · Hilt · Google Maps
 
-[ELM327 车况](docs/ghibli-elm327.md) · [Maps / GPS 接入](docs/maps-gps-integration.md) · [完整界面预览](docs/preview.md) · [自动计时规则](docs/automatic-timing.md) · [构建检查](https://github.com/shaojun366/RacerStats/actions/workflows/android.yml)
+[Dragy Pro 与手机回退](docs/dragy-pro.md) · [ELM327 车况](docs/ghibli-elm327.md) · [Maps / GPS 接入](docs/maps-gps-integration.md) · [完整界面预览](docs/preview.md) · [自动计时规则](docs/automatic-timing.md) · [构建检查](https://github.com/shaojun366/RacerStats/actions/workflows/android.yml)
+
+## 1.3.1 横屏与双设备
+
+<img src="docs/screenshots/dragy-live.png" alt="横屏实时页，左侧显示圈速和 GPS 速度，右侧显示定位状态、发动机转速、OBD 车速及操作按钮" width="810">
+
+- 横屏用左侧导航切页，实时计时、车况和录制页把主读数与操作放在一屏内。
+- 在 **设置 → 定位设备** 选择手机，或搜索 Dragy Pro。连接 Dragy 后默认允许手机 GPS 回退。可关闭回退，只接收外置定位。
+- 在 **车况 → 连接 ELM327** 选择适配器。连接后切回实时页，OBD 转速与车速仍会更新。上图用两台独立模拟外设提供合成数据，GPS 为 90 km/h，OBD 为 82 km/h。
+- 赛道详情可点 **高德看起点**。确认后交给高德地图或浏览器查看起点附近的道路。轨迹和圈速留在本机。
 
 ## 通用仪表与配色
 
@@ -18,11 +27,13 @@ Kotlin · XML / ViewBinding · ViewModel · Room · Hilt · Google Maps
 
 - 在 **车况** 页点「演示」即可离线试用。转速条下方的短线指示本次最高转速。车速、转速和压力各有峰值，点「重置峰值」从当前读数重新统计。
 - 在 **设置** 中预览熔岩红、脉冲紫、冰川蓝和夜赛黑金。配色应用到实时、赛道、回顾和车况四页，重启后保留。
-- 1.2 取消了手动选车。2015 款 Ghibli、911（992）和其他兼容车辆共用一套界面。每次连接都重新查询车载电脑支持的项目。上图为模拟读数，实际可用项目取决于车辆与适配器。
+- 无需手动选车。2015 款 Ghibli、911（992）和其他兼容车辆共用一套界面。每次连接都重新查询车载电脑支持的项目。上图为模拟读数，实际可用项目取决于车辆与适配器。
 
 新装默认熔岩红，从 1.1 升级会沿用原来的色系。仓库名仍为 RacerStats，Android 应用 ID 仍为 `com.example.racerstats`。使用同一签名覆盖升级可以保留赛道和圈速，无需卸载旧版。
 
 ## 赛道计时预览
+
+<img src="docs/screenshots/track-local-gates-landscape.png" alt="赤弧横屏录制预览，轨迹、比例尺、计时线和保存操作位于同一屏" width="810">
 
 | 实时计时 | 本地计时线预览 | 圈速回顾 |
 | --- | --- | --- |
@@ -52,7 +63,7 @@ Windows 使用 `gradlew.bat`。通过 `JAVA_HOME` 或 Android Studio 的 Gradle 
 
 APK 默认输出到 `app/build/outputs/apk/debug/app-debug.apk`。也可在成功的 [GitHub Actions](https://github.com/shaojun366/RacerStats/actions/workflows/android.yml) 运行中下载构建产物。CI 默认不注入地图密钥。
 
-### 配置地图
+### 可选的 Google Maps 底图
 
 在 Google Cloud 中启用 **Maps SDK for Android** 并配置受限密钥，随后在个人的 `~/.gradle/gradle.properties` 添加以下配置。
 
@@ -67,6 +78,8 @@ MAPS_API_KEY=your_key_here
 ## 使用流程
 
 **查看车况**　停车后进入「车况」，点击「演示」或「连接 ELM327」。经典蓝牙可按弹窗提示到系统设置配对，BLE 在页内搜索，Wi-Fi 先连接适配器热点。详见[连接与数据说明](docs/ghibli-elm327.md)。
+
+**选择定位源**　首次使用请允许精确位置并开启系统定位。只用手机 GPS 无需蓝牙。连接外置设备时按系统提示允许附近设备。详见[定位源、回退与双连接](docs/dragy-pro.md)。
 
 **赛道计时**
 
@@ -84,6 +97,8 @@ MAPS_API_KEY=your_key_here
 
 ## 开发与验证
 
+[1.3.1 验证记录](docs/verification-1.3.1.md)涵盖 Android 14 设备测试、Android 12L 旧版蓝牙回调、双设备断连与恢复，以及仍需用真机和实车确认的项目。
+
 ```sh
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ./gradlew connectedDebugAndroidTest
@@ -99,15 +114,15 @@ GitHub Actions 执行单元测试、Lint、APK 构建和 Git 全历史密钥扫�
 | [`appearance/`](app/src/main/java/com/example/racerstats/appearance) | 皮肤设置与全局配色 |
 | [`obd/`](app/src/main/java/com/example/racerstats/obd) | ELM327 通信、传感器探测与车况仪表 |
 | [`timing/`](app/src/main/java/com/example/racerstats/timing) | 单调时钟、过线判定与参考圈 |
-| [`location/`](app/src/main/java/com/example/racerstats/location) | 系统 GPS、GNSS 状态与权限 |
-| [`maps/`](app/src/main/java/com/example/racerstats/maps) | 地图配置提示与无 Key 时的本地轨迹示意 |
+| [`location/`](app/src/main/java/com/example/racerstats/location) | 系统 GPS、Dragy Pro BLE、定位源切换与 GNSS 状态 |
+| [`maps/`](app/src/main/java/com/example/racerstats/maps) | 本地轨迹、高德起点链接与可选底图 |
 | [`track/`](app/src/main/java/com/example/racerstats/track) | 录制、Room 存储与赛道页面 |
 
 ## 当前边界
 
 - 自动计时已通过合成轨迹和模拟器验证。真实精度、丢星表现和功耗仍需真机 / 实车测试。毫秒格式与插值结果不代表手机具备毫秒级定位精度。
 - ELM327 通过虚拟蓝牙与本地 TCP 应答器验证，尚未经过实车验证。仅使用标准 OBD-II 当前数据，未接入厂商私有诊断协议。
-- 手机 GPS 流程不依赖蓝牙。Dragy 解析保留为协议示例，尚未完成真实设备协议验证与接入。
+- Dragy Pro 和两种 OBD 蓝牙组合已通过独立模拟外设验证，仍需实物确认型号、固件和长时间连接表现。定位源切换时会中止未完成的自动圈，录制另起一段。
 - 当前没有后台定位服务、圈速趋势图或数据导出，也没有自建云端同步服务。
 - 历史公开密钥和构建产物已做仓库清理。曾公开的密钥仍需在服务商控制台撤销或轮换，见[安全清理记录](docs/security-cleanup.md)。
 

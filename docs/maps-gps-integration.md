@@ -1,6 +1,6 @@
 # Maps / GPS 接入说明
 
-本文对应仓库现有实现。Maps 用于显示底图、轨迹和起终点；GPS 用于采集位置并驱动录制与计时，两者分开配置。
+**默认无需申请地图密钥。** 在「设置 → 定位设备」选择手机 GPS 或 Dragy Pro，通过「赛道 → 录制」记录 GPS 轨迹。生成计时线并保存后，打开详情即可看路线或开始自动计时。
 
 | 能力 | 当前实现 | 是否需要 Maps Key |
 | --- | --- | --- |
@@ -9,11 +9,16 @@
 | 根据轨迹生成计时线并保存赛道 | `RecordedGates` 和本地 Room 数据库 | 不需要 |
 | 手机位置、速度与卫星状态 | Android `LocationManager.GPS_PROVIDER` / `GnssStatus` | 不需要 |
 | 手动计时、已有赛道自动计时 | 本地 `SessionViewModel` 与 `timing/` | 不需要 |
-| Dragy 外接接收器 | 保留的 BLE 协议示例，尚未验证 | 与 Maps Key 无关 |
+| Dragy Pro 外接接收器 | [BLE 实时定位与可选的手机回退](dragy-pro.md)，待实物验证 | 不需要 |
+| 高德查看起点 | 详情页确认后通过系统打开 HTTPS 标记链接，需联网 | 不需要 |
 
 当前没有需要填写 URL、Token 的“GPS 云端 API”。Google Maps 的定位蓝点也不负责驱动本项目的自动计时。
 
-## 1. 接入 Google Maps
+### 在高德查看起点
+
+点「赛道 → 赛道详情 → 高德看起点」，确认后系统会尝试打开高德地图或浏览器。链接按照[高德单点标注协议](https://lbs.amap.com/api/uri-api/guide/mobile-web/point)传递起点线的中点，缺少有效计时线时用第一个轨迹点。参数按经度、纬度排列，标为 `coordinate=wgs84`。链接不包含赛道名称、其他轨迹点、Bluetooth 地址或圈速。关闭确认框不打开外部应用。离开赤弧会暂停计时和录制、断开 OBD。
+
+## 1. 可选的 Google Maps 道路底图
 
 ### 在 Google Cloud 配置
 
@@ -77,7 +82,7 @@ manifestPlaceholders["MAPS_API_KEY"] = providers.gradleProperty("MAPS_API_KEY")
 
 Maps 页面需要设备上可用的 Google Play services，以及能够访问地图服务的网络；模拟器选择带 Google APIs 或 Google Play 的镜像，参见 [Maps Android 项目配置](https://developers.google.com/maps/documentation/android-sdk/config)。本项目最低 Android 版本仍以自身的 `minSdk = 26` 为准。
 
-## 2. 接入手机 GPS
+## 2. 手机 GPS 和 Dragy Pro
 
 ### 权限与系统设置
 
@@ -88,10 +93,10 @@ Manifest 已声明 `ACCESS_FINE_LOCATION` 和 `ACCESS_COARSE_LOCATION`。[`Permi
 ### 数据链路与单位
 
 ```text
-Android GPS_PROVIDER
-    → location/LocationManager.LocationData
-    ├─ LiveData → SessionViewModel → 自动过线 / 实时仪表盘
-    └─ SharedFlow → TrackViewModel → TrackRecorder → Room 赛道
+Android GPS_PROVIDER ─┐
+                      ├→ FixSelector → LocationManager.locationUpdates (SharedFlow)
+Dragy Pro BLE ────────┘                  ├→ SessionViewModel → 自动过线 / 实时仪表盘
+                                         └→ TrackViewModel → TrackRecorder → Room 赛道
 ```
 
 入口为 [`location/LocationManager.kt`](../app/src/main/java/com/example/racerstats/location/LocationManager.kt)。实际调用系统的 `requestLocationUpdates(GPS_PROVIDER, …)`，不是 `FusedLocationProviderClient`。`GPS_PROVIDER` 使用 GNSS 卫星，响应速度和定位精度会受信号条件影响，参见 [Android GPS_PROVIDER](https://developer.android.com/reference/android/location/LocationManager#GPS_PROVIDER)。
@@ -104,11 +109,13 @@ Android GPS_PROVIDER
 | `accuracy` | 水平精度估计，米；未知精度不能伪装成高质量定位 |
 | `altitude` | 米 |
 | `bearing` | 行进方向角，度 |
-| `source` | 当前为 `PHONE_GPS`；外接来源尚未投入使用 |
+| `source` | `PHONE_GPS` 或 `DRAGY_PRO` |
+| `stream` | 当前连续定位段的标识，切换来源或中断恢复后变化 |
+| `satellites` | Dragy Pro 使用的卫星数。手机单独通过 GnssStatus 提供卫星数据 |
 
 使用单调时间是为了避免系统日期调整影响排序和圈速；它只能在同一设备、同一次启动周期内比较。Android 的 `accuracy` 是水平位置的不确定性估计，并非保证误差，见 [Location API](https://developer.android.com/reference/android/location/Location)。成绩的日期另外使用墙上时钟，不能拿它替换 GPS 计时时间戳。
 
-代码申请的最小间隔为 `10 ms`，最小距离为 `0.1 m`，**这不代表设备能输出 100 Hz GPS**。仪表盘显示最近有效位置样本的实际到达频率；卫星状态回调不会被当成位置样本。保留设备报告的有效零速度，仅在速度缺失且位移足够可信时估算速度。
+手机请求间隔为 `10 ms`，最小距离为 `0 m`，静止时的定位也用于判断信号是否持续。显示频率由最近 5 秒内的有效定位时间戳计算，不把卫星状态回调计作位置样本。保留设备报告的有效零速度。只在缺少速度且位移足够可信时估算速度。轨迹预览通常每 200 ms 刷新一次，录制和过线检测仍逐点处理。
 
 自动计时还会检查样本新鲜度、精度、速度、方向和断点。当前有效过线精度要求为 `0 < accuracy ≤ 20 m`；超过 3 秒的定位断点会中断未完成圈。完整阈值与边界见[自动计时说明](automatic-timing.md)。
 
@@ -125,12 +132,12 @@ Android GPS_PROVIDER
 
 赛道存储在本地 Room 数据库，最近 500 条圈速保存在本地 SharedPreferences。项目没有自建成绩上传服务；Android 系统备份与设备迁移由系统设置和应用备份规则控制，不能据此保证数据永不离开设备。
 
-## 3. 后续替换地图或接外置 GPS
+## 3. 其他扩展
 
-以下是扩展接入点，尚未实现对应能力：
+内置选择器支持手机和 Dragy Pro。将来扩展其他设备时需要保留以下约束。
 
 - **其他地图 SDK**：录制、编辑、详情页目前直接使用 `GoogleMap`、`LatLng` 和 Marker / Polyline 类型；替换时需要同步调整这些页面与依赖。若服务商使用不同坐标基准，应在显示适配层显式转换，避免把偏移坐标直接写回计时路线。
-- **外置 GPS / Dragy**：先确认真实 BLE 服务、通知订阅、数据帧结构、单位、时间基准和断线行为，再适配为 `LocationData`。现有 UUID / 解析代码是待验证示例，不能作为已确认协议。当前手机 GPS 不会自动扫描 Dragy。
+- **其他外接 GPS**　先确认 BLE 服务、订阅方式、数据帧、单位、时间基准和断线行为，再接入 `LocationData`。现有 [Dragy Pro 适配](dragy-pro.md)使用分片的 NAV-PVT，未承诺其他型号兼容。
 - **外部时间戳**：设备 UTC 或自身计数器不能直接写入 `timestamp`；需要建立与 Android 单调时钟的映射，并处理延迟和重新连接。否则样本会被新鲜度检查丢弃，或导致错误圈速。
 - **后台记录**：需单独设计定位服务、通知、权限、功耗和进程恢复，不能只移除当前 `onStop` 暂停逻辑。
 

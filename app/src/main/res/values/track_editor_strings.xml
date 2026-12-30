@@ -7,6 +7,8 @@
     <string name="editor_start_step">01 · 开始计时</string>
     <string name="editor_finish_step">02 · 完成计时</string>
     <string name="editor_start_title">起点线</string>
+    <string name="editor_both_gates">起点与终点</string>
+    <string name="editor_gate_widths">起点　%1$s\n终点　%2$s</string>
     <string name="editor_finish_title">独立终点线</string>
     <string name="editor_line_help">点击下方按钮，再依次选择道路两侧的两个端点。计时线应横跨行驶路线。</string>
     <string name="editor_first_point">正在设置：点击地图选择第一个端点；再次点击按钮可重新选择。</string>

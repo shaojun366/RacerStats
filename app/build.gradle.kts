@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.racerstats"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 5
+        versionName = "1.3.1"
         // Maps SDK only. Android GPS_PROVIDER needs no Cloud key. See docs/maps-gps-integration.md.
         // Keep real values in personal Gradle properties / CI environment, never in this repository.
         manifestPlaceholders["MAPS_API_KEY"] = providers.gradleProperty("MAPS_API_KEY")

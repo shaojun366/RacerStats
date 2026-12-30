@@ -13,6 +13,7 @@ class TrackRecorder @Inject constructor(private val matcher: TrackMatcher) {
     private val points = mutableListOf<GpsPoint>()
     private val _currentPoints = MutableStateFlow<List<GpsPoint>>(emptyList())
     val currentPoints = _currentPoints.asStateFlow()
+    private var lastPreviewAt = 0L
     private var distance = 0.0
     private var lastPoint: GpsPoint? = null
     private var lastFix: LocationData? = null
@@ -34,7 +35,7 @@ class TrackRecorder @Inject constructor(private val matcher: TrackMatcher) {
     fun stopRecording(): List<GpsPoint> {
         breakSegment()
         _recordingState.value = RecordingState.Idle
-        val result = _currentPoints.value
+        val result = getPoints()
         _currentPoints.value = emptyList()
         points.clear()
         return result
@@ -43,6 +44,7 @@ class TrackRecorder @Inject constructor(private val matcher: TrackMatcher) {
     fun pauseRecording() {
         if (_recordingState.value !is RecordingState.Recording) return
         breakSegment()
+        _currentPoints.value = getPoints()
         _recordingState.value = RecordingState.Paused(distance, points.size)
     }
 
@@ -52,7 +54,8 @@ class TrackRecorder @Inject constructor(private val matcher: TrackMatcher) {
         _recordingState.value = RecordingState.Recording(distance, points.size)
     }
 
-    fun getPoints(): List<GpsPoint> = currentPoints.value
+    /** Snapshot all accepted points, including those since the last visual refresh. */
+    fun getPoints(): List<GpsPoint> = currentPoints.value.takeIf { it.size == points.size } ?: points.toList()
 
     /** Reject cached/invalid fixes and keep discontinuities out of the recorded route length. */
     fun addLocation(data: LocationData, receivedAt: Long): Boolean {
@@ -70,7 +73,7 @@ class TrackRecorder @Inject constructor(private val matcher: TrackMatcher) {
         val point = GpsPoint(data.latitude, data.longitude, data.altitude.takeIf { it.isFinite() } ?: 0.0)
         lastFix?.let { previous ->
             val dt = data.timestamp - previous.timestamp
-            if (dt > 3_000) {
+            if (previous.source != data.source || previous.stream != data.stream || dt > 3_000) {
                 breakSegment()
             } else if (matcher.calculateDistance(GpsPoint(previous.latitude, previous.longitude), point) * 1000 / dt > 120) {
                 breakSegment()
@@ -87,7 +90,11 @@ class TrackRecorder @Inject constructor(private val matcher: TrackMatcher) {
         }
         val recorded = point.copy(startsNewSegment = lastPoint == null)
         points.add(recorded)
-        _currentPoints.value = points.toList()
+        // Redrawing the entire route at 25 Hz is expensive on older phones.
+        if (recorded.startsNewSegment || receivedAt - lastPreviewAt >= 200) {
+            _currentPoints.value = points.toList()
+            lastPreviewAt = receivedAt
+        }
         lastPoint = recorded
         _recordingState.value = RecordingState.Recording(distance, points.size)
         return true

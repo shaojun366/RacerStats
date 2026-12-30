@@ -80,7 +80,7 @@ class TrackViewModel @Inject constructor(
     fun pauseRecording() {
         trackRecorder.pauseRecording()
         locationJob?.cancel()
-        if (locationJob != null) locationManager.stopLocationUpdates()
+        if (locationJob != null) locationManager.stopLocationUpdates(RacerLocationManager.Owner.RECORDING)
         locationJob = null
     }
     
@@ -93,7 +93,7 @@ class TrackViewModel @Inject constructor(
 
     private fun startLocation(): Boolean {
         try {
-            locationManager.startUpdates()
+            locationManager.startUpdates(RacerLocationManager.Owner.RECORDING)
             locationJob = viewModelScope.launch {
                 locationManager.locationUpdates.collect { data ->
                     trackRecorder.addLocation(data, SystemClock.elapsedRealtime())
@@ -113,7 +113,7 @@ class TrackViewModel @Inject constructor(
 
     fun suggestGates(separateFinish: Boolean) {
         if (_isSaving.value || recordingState.value !is TrackRecorder.RecordingState.Paused) return
-        val suggestion = RecordedGates.suggest(currentTrackPoints.value, separateFinish)
+        val suggestion = RecordedGates.suggest(trackRecorder.getPoints(), separateFinish)
         if (suggestion == null) {
             _linePreviewState.value = LinePreviewState()
             _events.trySend(TrackEditEvent.ShowError(R.string.recording_gate_unavailable))
@@ -179,7 +179,7 @@ class TrackViewModel @Inject constructor(
         pauseRecording()
         viewModelScope.launch {
             try {
-                trackManager.saveTrack(name.trim(), currentTrackPoints.value, startLine, preview.finishLine, _currentTolerance.value)
+                trackManager.saveTrack(name.trim(), trackRecorder.getPoints(), startLine, preview.finishLine, _currentTolerance.value)
                 trackRecorder.stopRecording()
                 resetState()
                 _events.send(TrackEditEvent.ShowMessage(R.string.track_saved))

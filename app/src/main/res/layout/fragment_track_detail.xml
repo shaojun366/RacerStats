@@ -36,6 +36,9 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp"
                 android:lineSpacingExtra="3dp" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/viewStart"
+                style="@style/ReceiverAction" android:text="@string/map_start" android:enabled="false"
+                android:layout_marginTop="8dp" />
             <LinearLayout android:id="@+id/infoCard"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:background="@drawable/telemetry_card"

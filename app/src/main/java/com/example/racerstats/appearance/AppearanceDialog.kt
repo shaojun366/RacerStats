@@ -1,5 +1,6 @@
 package com.example.racerstats.appearance
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -9,6 +10,7 @@ import androidx.fragment.app.FragmentActivity
 import com.example.racerstats.R
 import com.example.racerstats.databinding.DialogAppearanceBinding
 import com.example.racerstats.databinding.ItemSkinBinding
+import com.example.racerstats.location.openReceiver
 
 private const val SETTINGS_TAG = "appearance"
 
@@ -29,7 +31,14 @@ class AppearanceDialog : DialogFragment(R.layout.dialog_appearance) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = DialogAppearanceBinding.bind(view)
         ui.settingsBar.setNavigationOnClickListener { dismiss() }
-        ui.skinList.columnCount = if (resources.configuration.screenWidthDp >= 600) 2 else 1
+        ui.gpsSettings.setOnClickListener {
+            val host = requireActivity()
+            dismiss()
+            host.openReceiver()
+        }
+        val config = resources.configuration
+        ui.skinList.columnCount = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE ||
+            config.screenWidthDp >= 600) 2 else 1
         val current = Skin.current(requireContext())
         for (skin in Skin.entries) {
             val context = ContextThemeWrapper(requireContext(), skin.theme)

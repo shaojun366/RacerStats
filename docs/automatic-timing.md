@@ -30,4 +30,4 @@
 
 设备测试使用合成轨迹，[实时页](screenshots/automatic-live.png)和[回顾页](screenshots/automatic-review.png)截图来自实际运行。最近一次的验证结果见[优化记录](optimization-notes.md)。
 
-地图服务密钥与 Dragy 真机协议仍需开发者配置/确认；本轮没有实现后台定位服务、趋势图和导出。
+使用本地轨迹计时无需地图密钥。[Dragy Pro 与手机回退](dragy-pro.md)切换时，已完成的圈保留，未完成的自动圈作废，等待重新过起点。外设协议仍需实物验证。当前没有后台定位服务、趋势图和导出。

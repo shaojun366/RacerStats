@@ -51,18 +51,9 @@
     <string name="obd_err_permission">需要附近设备权限，请在应用设置中允许。</string>
     <string name="obd_choose">连接 ELM327</string>
     <string name="obd_pair_heading">经典蓝牙 · 常见设备名</string>
-    <string name="obd_pair_names" translatable="false">OBDII / OBD2 / ELM327</string>
+    <string name="obd_pair_names" translatable="false">KONNWEI OBDII / OBD2 / ELM327</string>
     <string name="obd_pair_code">常见配对码　1234 或 0000</string>
-    <string name="obd_pair_note">请以适配器标签或说明书为准。首次使用先在系统蓝牙设置中配对，再回来选择设备。BLE 可直接搜索。</string>
-    <style name="AdapterChoice" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:minHeight">54dp</item>
-        <item name="android:gravity">start|center_vertical</item>
-        <item name="android:paddingHorizontal">16dp</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="cornerRadius">8dp</item>
-    </style>
+    <string name="obd_pair_note">KW901、902、903 经典蓝牙版常用 1234，先到系统设置配对。BLE 版直接搜索，其他型号请查说明书。</string>
     <string name="obd_classic">经典蓝牙 · 已配对设备</string>
     <string name="obd_ble">低功耗蓝牙 · 搜索 BLE 设备</string>
     <string name="obd_ble_scan">正在搜索 BLE 设备…</string>
@@ -78,7 +69,7 @@
     <string name="obd_settings_location">定位设置</string>
     <string name="obd_app_settings">应用设置</string>
     <string name="obd_no_bluetooth">此设备不支持经典蓝牙，请使用 Wi-Fi。</string>
-    <string name="obd_pair_first">未找到已配对设备。请在系统蓝牙设置中查找 OBDII、OBD2 或 ELM327。常见配对码为 1234 或 0000，以适配器说明为准。配对后返回这里连接。</string>
+    <string name="obd_pair_first">未找到已配对设备。请在系统蓝牙设置中查找 KONNWEI OBDII、OBDII、OBD2 或 ELM327。常见配对码为 1234 或 0000，以适配器说明为准。配对后返回这里连接。</string>
     <string name="obd_unknown">未命名设备</string>
     <string name="obd_wifi_title">连接 Wi-Fi 适配器</string>
     <string name="obd_wifi_hint">请先在系统设置中连接 ELM327 的热点。地址和端口以适配器说明为准。</string>
@@ -89,7 +80,7 @@
     <string name="obd_port">端口</string>
     <string name="obd_invalid_address">请输入有效的局域网 IPv4 地址和端口（1–65535）。</string>
     <string name="obd_manifold">歧管绝压</string>
-    <string name="obd_details_text">每次连接都会重新检测车辆支持的标准 OBD-II 数据，无需指定车型。横线表示当前没有有效读数。\n\n增压估算（bar）=（歧管绝压 − 大气压）÷ 100。缺少有效大气压时，直接显示歧管绝压（kPa）。\n\n节气门位置与油门踏板位置不同。若仅支持相对节气门，会另行标注。发动机负荷为 ECU 计算值。进气流量按质量显示（g/s）。\n\n车辆未报告控制模块电压时，尝试读取适配器电压。\n\n转速条单位为千转/分。色带仅指示显示范围，不代表原厂转速限制。下方短线标记本次峰值。断开连接或退出演示后峰值清空。切换标签页或退到后台会断开连接。请停车后操作。</string>
+    <string name="obd_details_text">每次连接都会重新检测车辆支持的标准 OBD-II 数据，无需指定车型。横线表示当前没有有效读数。\n\n增压估算（bar）=（歧管绝压 − 大气压）÷ 100。缺少有效大气压时，直接显示歧管绝压（kPa）。\n\n节气门位置与油门踏板位置不同。若仅支持相对节气门，会另行标注。发动机负荷为 ECU 计算值。进气流量按质量显示（g/s）。\n\n车辆未报告控制模块电压时，尝试读取适配器电压。\n\n转速条单位为千转/分。色带仅指示显示范围，不代表原厂转速限制。下方短线标记本次峰值。断开连接或退出演示后峰值清空。在赤弧内切页保持车辆连接，退到后台会断开。请停车后操作。</string>
     <string name="obd_missing">--</string>
     <string name="obd_unsupported">车辆未报告</string>
     <string name="obd_no_reading">暂无数据</string>

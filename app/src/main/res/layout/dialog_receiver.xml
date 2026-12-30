@@ -1,0 +1,54 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/receiverBar"
+        android:layout_width="match_parent" android:layout_height="50dp" app:title="@string/receiver_title"
+        app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
+        app:navigationContentDescription="@string/receiver_back">
+        <com.google.android.material.button.MaterialButton android:id="@+id/stopLocation"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:layout_gravity="end|center_vertical"
+            android:text="@string/receiver_stop" />
+    </com.google.android.material.appbar.MaterialToolbar>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/LibraryPage" android:padding="8dp" android:baselineAligned="false">
+            <LinearLayout style="@style/ReceiverPanel">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:paddingHorizontal="14dp" android:paddingVertical="7dp"
+                    android:orientation="vertical" android:background="@drawable/telemetry_card">
+                    <TextView style="@style/TelemetryLabel" android:text="@string/receiver_status" />
+                    <TextView android:id="@+id/currentReceiver" style="@style/ReceiverReadout"
+                        android:layout_height="39dp" android:textColor="?attr/colorPrimary"
+                        android:autoSizeMaxTextSize="24sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/fixQuality" style="@style/ReceiverReadout" android:textColor="@color/text" />
+                    <TextView android:id="@+id/dragyState" style="@style/ReceiverReadout" />
+                    <TextView android:id="@+id/vehicleState" style="@style/ReceiverReadout" android:textColor="?attr/colorSecondary" />
+                </LinearLayout>
+                <TextView android:id="@+id/receiverHelp" style="@style/TelemetryLabel" android:layout_width="match_parent"
+                    android:layout_marginTop="6dp" android:paddingHorizontal="4dp" android:lineSpacingExtra="2dp" android:textSize="12sp"
+                    android:text="@string/receiver_help" />
+            </LinearLayout>
+            <LinearLayout style="@style/ReceiverPanel">
+                <com.google.android.material.button.MaterialButton android:id="@+id/usePhone"
+                    style="@style/ReceiverAction" android:text="@string/receiver_phone"
+                    app:icon="@drawable/ic_gps" app:iconGravity="textStart" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/fallback"
+                    android:layout_width="match_parent" android:layout_height="50dp" android:paddingHorizontal="6dp"
+                    android:textColor="@color/text" android:text="@string/receiver_fallback" android:textSize="13sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:baselineAligned="false">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/findDragy" style="@style/ReceiverAction"
+                        android:layout_width="0dp" android:layout_weight="1" android:text="@string/receiver_find"
+                        android:textColor="?attr/colorOnPrimary" app:backgroundTint="?attr/colorPrimary" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/forgetDragy"
+                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                        android:layout_height="50dp" android:text="@string/receiver_forget" android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/useSaved" style="@style/ReceiverAction" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,420 +1,328 @@
 package com.example.racerstats.location
 
+import android.Manifest
 import android.annotation.SuppressLint
-import android.bluetooth.*
-import android.bluetooth.le.*
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationListener
-import android.location.LocationManager as AndroidLocationManager
+import android.location.LocationManager as AndroidGps
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.util.*
-import kotlin.math.max
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.max
 
+data class ReceiverState(
+    val mode: GpsMode,
+    val hasDevice: Boolean,
+    val running: Boolean = false,
+    val link: DragyLink = DragyLink.OFF,
+    val source: LocationManager.Source? = null,
+    val phoneError: Boolean = false
+)
+
+/** Main-thread owner of one GPS stream shared by timing and recording, never by the OBD transport. */
 @Singleton
-class LocationManager @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
-    companion object {
-        private const val DRAGY_SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb" // Dragy Pro 服务 UUID
-        private const val DRAGY_DATA_CHAR_UUID = "0000fff1-0000-1000-8000-00805f9b34fb" // 数据特征值 UUID
-        // Requested minimum only; phone hardware determines the actual rate (not a 100 Hz guarantee).
-        private const val MIN_UPDATE_INTERVAL = 10L
-        private const val MIN_DISTANCE = 0.1f // 最小距离更新（米）
-        private const val RATE_CALCULATION_WINDOW = 1000L // 计算采样率的时间窗口（毫秒）
-    }
-    
-    // 用于计算实际采样率
-    private val locationTimestamps = mutableListOf<Long>()
-    private val handler = Handler(Looper.getMainLooper())
-    private var updatesRequested = false
-    private var scanCallback: ScanCallback? = null
-    private val scanTimeout = Runnable { stopScanning() }
+class LocationManager @Inject constructor(@ApplicationContext private val context: Context) {
+    enum class Owner { LIVE, RECORDING }
+    enum class Source { DRAGY_PRO, PHONE_GPS }
 
-    private val systemLocationManager = context.getSystemService(Context.LOCATION_SERVICE) as AndroidLocationManager
-    private val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-    private val bluetoothAdapter get() = bluetoothManager?.adapter
-    
-    private var dragyDevice: BluetoothDevice? = null
-    private var dragyGatt: BluetoothGatt? = null
-    private var isDragyConnected = false
-    private var isGnssCallbackRegistered = false
-
-    // LiveData 用于观察位置和状态更新
-    private val _locationData = MutableLiveData<LocationData>()
-    val locationData: LiveData<LocationData> = _locationData
-
-    private val _locationUpdates = MutableSharedFlow<LocationData>(replay = 1, extraBufferCapacity = 1)
-    val locationUpdates: SharedFlow<LocationData> = _locationUpdates.asSharedFlow()
-
-    private val _connectionStatus = MutableLiveData<ConnectionStatus>()
-    val connectionStatus: LiveData<ConnectionStatus> = _connectionStatus
-    
-    private val _gnssData = MutableLiveData<GnssData>()
-    val gnssData: LiveData<GnssData> = _gnssData
-    private var lastLocationData: LocationData? = null
-    
-    private val gnssCallback = object : android.location.GnssStatus.Callback() {
-        override fun onSatelliteStatusChanged(status: android.location.GnssStatus) {
-            var satsUsed = 0
-            val satsInView = status.satelliteCount
-            
-            // 计算正在使用的卫星数量
-            for (i in 0 until satsInView) {
-                if (status.usedInFix(i)) {
-                    satsUsed++
-                }
-            }
-            
-            // 获取当前精度
-            val lastLocation = try {
-                systemLocationManager.getLastKnownLocation(AndroidLocationManager.GPS_PROVIDER)
-            } catch (e: SecurityException) {
-                null
-            }
-            
-            _gnssData.postValue(GnssData(
-                satsInView = satsInView,
-                satsUsed = satsUsed,
-                accuracy = lastLocation?.accuracy ?: 0f,
-                updateRate = _gnssData.value?.updateRate ?: 0f
-            ))
-        }
-    }
-
-    // 定义数据类
     data class LocationData(
-        val timestamp: Long, // elapsedRealtime milliseconds, NOT Unix epoch. See docs/maps-gps-integration.md.
+        val timestamp: Long, // Android elapsedRealtime, milliseconds
         val latitude: Double,
         val longitude: Double,
-        val speed: Float,    // m/s
-        val accuracy: Float, // 米
+        val speed: Float, // m/s
+        val accuracy: Float, // metres
         val altitude: Double,
         val bearing: Float,
-        val source: Source
+        val source: Source,
+        val satellites: Int? = null,
+        val stream: Long = 0
     )
 
-    enum class Source {
-        DRAGY_PRO,
-        PHONE_GPS
-    }
+    private val prefs = context.getSharedPreferences("gps_receiver", Context.MODE_PRIVATE)
+    private val phone = context.getSystemService(Context.LOCATION_SERVICE) as AndroidGps
+    private var address = prefs.getString("address", null)?.takeIf { BluetoothAdapter.checkBluetoothAddress(it) }
+    private var mode = GpsMode.entries.firstOrNull { it.name == prefs.getString("mode", null) && address != null }
+        ?: GpsMode.PHONE
+    val allowFallback: Boolean get() = prefs.getBoolean("fallback", true)
+    val rememberedDevice: String? get() = address?.takeLast(5)
+    val inUseByRecorder: Boolean get() = Owner.RECORDING in owners
+    private val selector = FixSelector(mode)
+    private val owners = mutableSetOf<Owner>()
+    private val handler = Handler(Looper.getMainLooper())
+    private var radio: DragyBle? = null
+    private var link = DragyLink.OFF
+    private var retryMs = 3_000L
+    private var distinctName = prefs.getString("name", null)
+    private var lookup: ReceiverScan? = null
+    private val reconnect = Runnable { rediscover() }
+    private var phoneStarted = false
+    private var phoneError = false
+    private var gnssRegistered = false
+    private var visible = 0
+    private var used = 0
+    private var previous: LocationData? = null
+    private val times = ArrayDeque<Long>()
+    private var lastStatsAt = 0L
+    private val _receiver = MutableLiveData(ReceiverState(mode, address != null))
+    val receiver: LiveData<ReceiverState> = _receiver
+    private val _gnssData = MutableLiveData(GnssData(0, 0, 0f, 0f))
+    val gnssData: LiveData<GnssData> = _gnssData
+    private val fixes = MutableSharedFlow<LocationData>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val locationUpdates = fixes.asSharedFlow()
 
-    enum class ConnectionStatus {
-        DISCONNECTED,
-        CONNECTING,
-        CONNECTED_DRAGY,
-        CONNECTED_GPS,
-        ERROR
-    }
-
-    // Dragy Pro 蓝牙连接回调
-    private val gattCallback = object : BluetoothGattCallback() {
-        override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
-            if (!updatesRequested) return
-            when (newState) {
-                BluetoothProfile.STATE_CONNECTED -> {
-                    isDragyConnected = true
-                    _connectionStatus.postValue(ConnectionStatus.CONNECTED_DRAGY)
-                    try { gatt?.discoverServices() } catch (_: SecurityException) {
-                        isDragyConnected = false
-                        fallbackToPhoneGPS()
-                    }
-                }
-                BluetoothProfile.STATE_DISCONNECTED -> {
-                    isDragyConnected = false
-                    _connectionStatus.postValue(ConnectionStatus.DISCONNECTED)
-                    fallbackToPhoneGPS()
-                }
-            }
-        }
-
-        override fun onServicesDiscovered(gatt: BluetoothGatt?, status: Int) {
-            if (status == BluetoothGatt.GATT_SUCCESS) {
-                val service = gatt?.getService(UUID.fromString(DRAGY_SERVICE_UUID))
-                val characteristic = service?.getCharacteristic(UUID.fromString(DRAGY_DATA_CHAR_UUID))
-                if (characteristic != null) {
-                    try { gatt.setCharacteristicNotification(characteristic, true) }
-                    catch (_: SecurityException) { _connectionStatus.postValue(ConnectionStatus.ERROR) }
-                }
-            }
-        }
-
-        @Deprecated("Deprecated in Java")
-        override fun onCharacteristicChanged(
-            gatt: BluetoothGatt?,
-            characteristic: BluetoothGattCharacteristic?
-        ) {
-            characteristic?.let { char ->
-                if (char.uuid == UUID.fromString(DRAGY_DATA_CHAR_UUID)) {
-                    parseDragyData(char.value)
-                }
-            }
-        }
-
-        // API 33+ 版本的回调
-        override fun onCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray
-        ) {
-            if (characteristic.uuid == UUID.fromString(DRAGY_DATA_CHAR_UUID)) {
-                parseDragyData(value)
-            }
+    private val gnssCallback = object : GnssStatus.Callback() {
+        override fun onSatelliteStatusChanged(status: GnssStatus) {
+            if (!phoneStarted) return
+            visible = status.satelliteCount
+            used = (0 until visible).count { status.usedInFix(it) }
+            if (selector.active != Source.DRAGY_PRO) publishStats()
         }
     }
 
-    // 手机 GPS 位置监听器
-    private val locationListener = LocationListener { location ->
-        val rawData = LocationData(
-            timestamp = location.elapsedRealtimeNanos / 1_000_000,
-            latitude = location.latitude,
-            longitude = location.longitude,
-            speed = if (location.hasSpeed()) location.speed else Float.NaN,
-            accuracy = location.accuracy,
-            altitude = location.altitude,
-            bearing = location.bearing,
-            source = Source.PHONE_GPS
-        )
-        emitLocationData(rawData)
+    private val listener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            if (!phoneStarted) return
+            receive(LocationData(
+                location.elapsedRealtimeNanos / 1_000_000, location.latitude, location.longitude,
+                if (location.hasSpeed()) location.speed else Float.NaN, location.accuracy,
+                location.altitude, location.bearing, Source.PHONE_GPS
+            ))
+        }
+        override fun onProviderDisabled(provider: String) {
+            if (phoneStarted) { phoneError = true; publishState() }
+        }
+        override fun onProviderEnabled(provider: String) {
+            if (phoneStarted) { phoneError = false; publishState() }
+        }
+        @Deprecated("Required on API 26")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
     }
 
-    // 初始化并连接到 Dragy Pro
-    @SuppressLint("MissingPermission")
-    fun connectToDragy() {
-        // Optional receiver discovery must never prevent phone GPS from working.
-        val adapter = bluetoothAdapter ?: return
-        if (android.os.Build.VERSION.SDK_INT >= 31 &&
-            (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.BLUETOOTH_SCAN) != android.content.pm.PackageManager.PERMISSION_GRANTED ||
-             androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED)) return
-        if (!adapter.isEnabled || scanCallback != null) return
-        val scanner = adapter.bluetoothLeScanner ?: return
-        
-        // 注册 GNSS 状态监听
-        if (!isGnssCallbackRegistered) {
-            try {
-                systemLocationManager.registerGnssStatusCallback(gnssCallback)
-                isGnssCallbackRegistered = true
-            } catch (e: Exception) {
-                _connectionStatus.postValue(ConnectionStatus.ERROR)
-            }
+    private val checkFreshness = object : Runnable {
+        override fun run() {
+            if (owners.isEmpty()) return
+            selector.expire(SystemClock.elapsedRealtime())
+            publishState()
+            handler.postDelayed(this, 250)
         }
+    }
 
-        // 扫描并连接 Dragy Pro
-        val callback = object : ScanCallback() {
-            override fun onScanResult(callbackType: Int, result: ScanResult?) {
-                result?.device?.let { device ->
-                    if (device.name?.contains("Dragy", ignoreCase = true) == true) {
-                        stopScanning()
-                        dragyDevice = device
-                        dragyGatt = dragyDevice?.connectGatt(context, false, gattCallback)
-                    }
-                }
-            }
-
-            override fun onScanFailed(errorCode: Int) {
-                stopScanning()
-            }
-        }
-
-        val scanSettings = ScanSettings.Builder()
-            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
-            .build()
-
-        scanCallback = callback
+    fun startUpdates(owner: Owner = Owner.LIVE) {
+        if (owner in owners) return
+        check(hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) && phone.isProviderEnabled(AndroidGps.GPS_PROVIDER))
+        owners += owner
+        if (owners.size > 1) return
         try {
-            scanner.startScan(null, scanSettings, callback)
-            handler.postDelayed(scanTimeout, 10_000)
-        } catch (_: SecurityException) {
-            stopScanning()
+            startProviders()
+            check(mode != GpsMode.PHONE || phoneStarted)
+            handler.postDelayed(checkFreshness, 250)
+        } catch (error: RuntimeException) {
+            stopLocationUpdates(owner)
+            throw error
         }
+    }
+
+    fun stopLocationUpdates(owner: Owner = Owner.LIVE) {
+        if (!owners.remove(owner) || owners.isNotEmpty()) return
+        handler.removeCallbacks(checkFreshness)
+        stopProviders()
+        publishState()
+    }
+
+    fun setFallback(enabled: Boolean) {
+        val changes = prefs.edit().putBoolean("fallback", enabled)
+        if (mode != GpsMode.PHONE) {
+            mode = if (enabled) GpsMode.AUTO else GpsMode.DRAGY
+            changes.putString("mode", mode.name)
+            selector.setFallback(enabled)
+            if (owners.isNotEmpty()) {
+                if (enabled) startPhone() else stopPhone()
+            }
+            publishState()
+        }
+        changes.apply()
+    }
+
+    /** A new device is only supplied after selecting it in a foreground scan. */
+    fun select(mode: GpsMode, deviceAddress: String? = address, name: String? = distinctName) {
+        require(deviceAddress == null || BluetoothAdapter.checkBluetoothAddress(deviceAddress))
+        require(mode == GpsMode.PHONE || deviceAddress != null)
+        if (this.mode == mode && address == deviceAddress && (radio != null || mode == GpsMode.PHONE)) return
+        stopProviders()
+        this.mode = mode
+        address = deviceAddress
+        distinctName = ReceiverIdentity(name).distinctName.takeIf { address != null }
+        prefs.edit().putString("mode", mode.name).putString("address", address)
+            .putString("name", distinctName).apply()
+        if (owners.isNotEmpty()) startProviders() else publishState()
+    }
+
+    private fun startProviders() {
+        selector.reset(mode)
+        if (mode != GpsMode.DRAGY) startPhone()
+        if (mode != GpsMode.PHONE) connect()
+        publishState()
+    }
+
+    @Suppress("DEPRECATION")
+    @SuppressLint("MissingPermission")
+    private fun startPhone() {
+        if (phoneStarted) return
+        phoneStarted = runCatching {
+            // Stationary fixes count for freshness and for failover too.
+            phone.requestLocationUpdates(AndroidGps.GPS_PROVIDER, 10L, 0f, listener, Looper.getMainLooper())
+            true
+        }.getOrDefault(false)
+        phoneError = !phoneStarted
+        if (phoneStarted) gnssRegistered = runCatching {
+            phone.registerGnssStatusCallback(gnssCallback, handler)
+        }.getOrDefault(false)
+    }
+
+    private fun stopProviders() {
+        handler.removeCallbacks(reconnect)
+        lookup?.close()
+        lookup = null
+        radio?.close()
+        radio = null
+        retryMs = 3_000
+        link = DragyLink.OFF
+        stopPhone()
+        selector.reset(mode)
+        resetStats()
+    }
+
+    private fun stopPhone() {
+        if (phoneStarted) runCatching { phone.removeUpdates(listener) }
+        if (gnssRegistered) runCatching { phone.unregisterGnssStatusCallback(gnssCallback) }
+        phoneStarted = false
+        gnssRegistered = false
+        phoneError = false
+        visible = 0
+        used = 0
+    }
+
+    private fun hasPermission(permission: String) =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    private fun rediscover() {
+        val identity = ReceiverIdentity(distinctName)
+        if (identity.distinctName == null || (Build.VERSION.SDK_INT >= 31 &&
+                !hasPermission(Manifest.permission.BLUETOOTH_SCAN))) return connect()
+        val scanner = runCatching { context.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner }
+            .getOrNull() ?: return connect()
+        val scan = ReceiverScan(scanner, identity) { found ->
+            lookup = null
+            if (found != null && address != found) {
+                address = found
+                prefs.edit().putString("address", found).apply()
+            }
+            connect()
+        }
+        lookup = scan
+        scan.start()
     }
 
     @SuppressLint("MissingPermission")
-    fun startUpdates() {
-        if (updatesRequested) return
-        updatesRequested = true
-        if (!isGnssCallbackRegistered) {
-            try {
-                systemLocationManager.registerGnssStatusCallback(gnssCallback)
-                isGnssCallbackRegistered = true
-            } catch (_: Exception) {
-                _connectionStatus.postValue(ConnectionStatus.ERROR)
-            }
-        }
-
-        if (!isDragyConnected) {
-            try {
-                fallbackToPhoneGPS()
-            } catch (error: RuntimeException) {
-                // Registration may have succeeded before the provider was disabled or permission revoked.
-                stopLocationUpdates()
-                _connectionStatus.postValue(ConnectionStatus.ERROR)
-                throw error
-            }
-        }
-    }
-
-    // 解析 Dragy Pro 数据
-    private fun parseDragyData(data: ByteArray) {
-        if (data.size < 40) { // 确保数据长度足够
-            _connectionStatus.postValue(ConnectionStatus.ERROR)
+    private fun connect() {
+        val deviceAddress = address ?: return
+        if (owners.isEmpty() || mode == GpsMode.PHONE || radio != null) return
+        if (Build.VERSION.SDK_INT >= 31 && !hasPermission(Manifest.permission.BLUETOOTH_CONNECT)) {
+            updateLink(DragyLink.PERMISSION)
             return
         }
-
         try {
-            val buffer = ByteBuffer.wrap(data)
-            buffer.order(ByteOrder.LITTLE_ENDIAN)
-
-            // 解析数据包
-            // 注意：这里的数据格式是示例，需要根据实际的 Dragy Pro 协议调整
-            val timestamp = SystemClock.elapsedRealtime()
-            val latitude = buffer.getDouble()
-            val longitude = buffer.getDouble()
-            val speed = buffer.getFloat()
-            val accuracy = buffer.getFloat()
-            val altitude = buffer.getDouble()
-            val bearing = buffer.getFloat()
-
-            // 数据有效性检查
-            if (latitude in -90.0..90.0 && longitude in -180.0..180.0) {
-                val rawData = LocationData(
-                    timestamp = timestamp,
-                    latitude = latitude,
-                    longitude = longitude,
-                    speed = speed,
-                    accuracy = accuracy,
-                    altitude = altitude,
-                    bearing = bearing,
-                    source = Source.DRAGY_PRO
-                )
-                emitLocationData(rawData)
-            } else {
-                _connectionStatus.postValue(ConnectionStatus.ERROR)
-            }
-        } catch (e: Exception) {
-            _connectionStatus.postValue(ConnectionStatus.ERROR)
+            val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
+            if (adapter == null || !adapter.isEnabled) return updateLink(DragyLink.DISABLED)
+            updateLink(DragyLink.CONNECTING)
+            val next = DragyBle(::receive, ::updateLink)
+            radio = next
+            next.start(context, adapter.getRemoteDevice(deviceAddress))
+        } catch (_: SecurityException) {
+            updateLink(DragyLink.PERMISSION)
+        } catch (_: RuntimeException) {
+            updateLink(DragyLink.LOST)
         }
     }
 
-    // 切换到手机 GPS
-    @SuppressLint("MissingPermission")
-    private fun fallbackToPhoneGPS() {
-        if (updatesRequested && !isDragyConnected) {
-            try {
-            if (!systemLocationManager.isProviderEnabled(AndroidLocationManager.GPS_PROVIDER)) {
-                updatesRequested = false
-                _connectionStatus.postValue(ConnectionStatus.ERROR)
-                throw IllegalStateException("GPS is disabled")
-            }
-            systemLocationManager.requestLocationUpdates(
-                AndroidLocationManager.GPS_PROVIDER,
-                MIN_UPDATE_INTERVAL,
-                MIN_DISTANCE,
-                locationListener,
-                Looper.getMainLooper()
-            )
-            _connectionStatus.postValue(ConnectionStatus.CONNECTED_GPS)
-            } catch (e: SecurityException) {
-                updatesRequested = false
-                _connectionStatus.postValue(ConnectionStatus.ERROR)
-                throw e
+    private fun updateLink(next: DragyLink) {
+        link = next
+        if (next != DragyLink.CONNECTING && next != DragyLink.STREAMING) {
+            radio?.close()
+            radio = null
+            selector.disconnectDragy()
+            if (next == DragyLink.LOST || next == DragyLink.DISABLED) {
+                handler.removeCallbacks(reconnect)
+                handler.postDelayed(reconnect, retryMs)
+                retryMs = minOf(retryMs * 2, 30_000L)
             }
         }
+        publishState()
     }
 
-    // 停止位置更新
-    fun stopLocationUpdates() {
-        updatesRequested = false
-        stopScanning()
-        try { dragyGatt?.disconnect(); dragyGatt?.close() } catch (_: SecurityException) { }
-        dragyGatt = null
-        isDragyConnected = false
-        runCatching { systemLocationManager.removeUpdates(locationListener) }
-        try {
-            if (isGnssCallbackRegistered) {
-                systemLocationManager.unregisterGnssStatusCallback(gnssCallback)
-                isGnssCallbackRegistered = false
-            }
-        } catch (e: Exception) {
-            // 忽略可能的异常
-        }
-        _connectionStatus.postValue(ConnectionStatus.DISCONNECTED)
-        locationTimestamps.clear()
-        lastLocationData = null
-        _gnssData.postValue(GnssData(0, 0, 0f, 0f))
+    private fun publishState() {
+        if (selector.active == null && previous != null) resetStats()
+        val state = ReceiverState(mode, address != null, owners.isNotEmpty(), link, selector.active, phoneError)
+        if (_receiver.value != state) _receiver.value = state
     }
 
-    // 释放资源
-    fun release() {
-        stopLocationUpdates()
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun stopScanning() {
-        handler.removeCallbacks(scanTimeout)
-        val callback = scanCallback ?: return
-        scanCallback = null
-        runCatching { bluetoothAdapter?.bluetoothLeScanner?.stopScan(callback) }
-    }
-
-    private fun emitLocationData(rawData: LocationData) {
-        if (!updatesRequested || !rawData.latitude.isFinite() || !rawData.longitude.isFinite() ||
-            rawData.latitude !in -90.0..90.0 || rawData.longitude !in -180.0..180.0 ||
-            !rawData.accuracy.isFinite() || rawData.accuracy < 0 ||
-            rawData.timestamp <= (lastLocationData?.timestamp ?: Long.MIN_VALUE)) return
-        val enhanced = enhanceSpeed(rawData)
+    private fun receive(raw: LocationData) {
+        if (owners.isEmpty()) return
         val now = SystemClock.elapsedRealtime()
-        locationTimestamps.add(now)
-        locationTimestamps.removeAll { it < now - 5_000 }
-        val duration = now - locationTimestamps.first()
-        val rate = if (duration > 0) (locationTimestamps.size - 1) * 1000f / duration else 0f
-        val gnss = _gnssData.value ?: GnssData(0, 0, 0f, 0f)
-        _gnssData.postValue(gnss.copy(accuracy = enhanced.accuracy, updateRate = rate))
-        _locationData.postValue(enhanced)
-        _locationUpdates.tryEmit(enhanced)
+        val fix = selector.receive(raw, now) ?: return
+        if (fix.source == Source.DRAGY_PRO) retryMs = 3_000
+        if (fix.stream != previous?.stream) resetStats()
+        val sample = if (fix.speed.isFinite()) fix.copy(speed = fix.speed.coerceAtLeast(0f))
+            else fix.copy(speed = estimateSpeed(fix))
+        previous = sample
+        times.addLast(sample.timestamp)
+        while (times.first() < sample.timestamp - 5_000) times.removeFirst()
+        publishState()
+        fixes.tryEmit(sample)
+        if (lastStatsAt == 0L || now - lastStatsAt >= 200) {
+            lastStatsAt = now
+            publishStats()
+        }
     }
 
-    private fun enhanceSpeed(raw: LocationData): LocationData {
-        val previous = lastLocationData
-        // A valid zero speed is authoritative; GPS drift must not make a parked car move.
-        val adjustedSpeed = if (!raw.speed.isFinite() && previous != null) {
-            val timeDeltaSeconds = (raw.timestamp - previous.timestamp) / 1000f
-            if (timeDeltaSeconds > 0f) {
-                val results = FloatArray(1)
-                android.location.Location.distanceBetween(
-                    previous.latitude,
-                    previous.longitude,
-                    raw.latitude,
-                    raw.longitude,
-                    results
-                )
-                val distanceMeters = results.firstOrNull() ?: 0f
-                if (distanceMeters > max(raw.accuracy, previous.accuracy) && timeDeltaSeconds <= 5f)
-                    distanceMeters / timeDeltaSeconds else 0f
-            } else {
-                raw.speed
-            }
-        } else {
-            raw.speed
-        }
+    private fun estimateSpeed(fix: LocationData): Float {
+        val before = previous ?: return 0f
+        val dt = fix.timestamp - before.timestamp
+        if (dt !in 1..3000) return 0f
+        val distance = FloatArray(1)
+        Location.distanceBetween(before.latitude, before.longitude, fix.latitude, fix.longitude, distance)
+        return if (distance[0] > max(before.accuracy, fix.accuracy)) distance[0] * 1000 / dt else 0f
+    }
 
-        val finalSpeed = adjustedSpeed.takeIf { it.isFinite() && it >= 0f } ?: 0f
+    private fun resetStats() {
+        times.clear()
+        lastStatsAt = 0
+        previous = null
+        publishStats()
+    }
 
-        val enhanced = raw.copy(speed = finalSpeed)
-        lastLocationData = enhanced
-        return enhanced
+    private fun publishStats() {
+        val rate = if (times.size > 1) (times.size - 1) * 1000f / (times.last() - times.first()) else 0f
+        val external = previous?.satellites
+        // NAV-PVT reports satellites used, not all satellites in view.
+        _gnssData.value = GnssData(if (external != null) 0 else visible, external ?: used,
+            previous?.accuracy ?: 0f, rate)
     }
 }

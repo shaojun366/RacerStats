@@ -23,7 +23,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.racerstats.obd.ElmLink
 import com.example.racerstats.obd.ObdViewModel
 import com.example.racerstats.obd.Phase
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -114,7 +114,7 @@ class AppearanceTest {
                     R.id.nav_review to R.id.tvHistoryBest,
                     R.id.nav_obd to R.id.obdSpeed
                 )) {
-                    scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = tab }
+                    scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = tab }
                     InstrumentationRegistry.getInstrumentation().waitForIdleSync()
                     scenario.onActivity { activity ->
                         val control = activity.findViewById<TextView>(text)
@@ -123,7 +123,7 @@ class AppearanceTest {
                         assertEquals(name + " " + activity.resources.getResourceEntryName(text), primary, color)
                     }
                 }
-                scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_live }
+                scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_live }
             }
         }
     }
@@ -143,7 +143,7 @@ class AppearanceTest {
             }
         }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
+            scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             lateinit var monitor: ObdViewModel
             scenario.onActivity {
@@ -170,7 +170,7 @@ class AppearanceTest {
                 onView(withId(R.id.vmaxContainer)).check(matches(isCompletelyDisplayed()))
             }
             for ((tab, list) in listOf(R.id.nav_review to R.id.recyclerLaps, R.id.nav_track to R.id.rvTracks)) {
-                scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = tab }
+                scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = tab }
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
                 scenario.onActivity { activity ->
                     val content = activity.findViewById<View>(list).parent as View
@@ -193,7 +193,7 @@ class AppearanceTest {
                 }
             }
             checkLabels(R.id.btnStart, R.id.btnLap, R.id.btnStop)
-            scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_review }
+            scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_review }
             checkLabels(R.id.btnFilterTrack, R.id.btnClearHistory)
         }
     }

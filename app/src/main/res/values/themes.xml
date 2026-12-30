@@ -39,11 +39,15 @@
         <item name="autoSizeMinTextSize">12sp</item>
         <item name="autoSizeMaxTextSize">22sp</item>
     </style>
-    <style name="TelemetryChip" parent="Widget.Material3.Chip.Assist">
-        <item name="chipBackgroundColor">?attr/colorSurfaceVariant</item>
-        <item name="chipStrokeWidth">0dp</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-        <item name="android:textSize">12sp</item>
-        <item name="ensureMinTouchTargetSize">false</item>
+    <style name="GpsReadout" parent="TelemetryLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
     </style>
 </resources>

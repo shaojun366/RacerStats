@@ -1,0 +1,53 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+    android:baselineAligned="false" android:paddingHorizontal="@dimen/cockpit_inset">
+    <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:layout_weight="1.18" android:layout_marginEnd="@dimen/cockpit_inset">
+        <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+            android:layout_width="match_parent" android:layout_height="48dp"
+            app:title="@string/track_detail_title" app:contentInsetStartWithNavigation="0dp"
+            app:titleTextAppearance="@style/TextAppearance.Material3.TitleMedium"
+            app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
+            app:navigationContentDescription="@string/track_back" app:menu="@menu/track_detail_menu" />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginBottom="4dp"
+            app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="14dp" app:cardElevation="0dp"
+            app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <androidx.fragment.app.FragmentContainerView android:id="@+id/mapView"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <com.example.racerstats.maps.TrackRouteView android:id="@+id/routePreview"
+                    android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <TextView android:id="@+id/mapStatus" style="@style/ReceiverReadout"
+            android:layout_height="44dp" android:textColor="?attr/colorPrimary" android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:paddingVertical="8dp">
+        <TextView android:id="@+id/tvTrackName" style="@style/CockpitLabel" android:textColor="@color/text"
+            android:textStyle="bold" android:autoSizeMaxTextSize="24sp" android:layout_height="36dp" android:ellipsize="end" />
+        <TextView android:id="@+id/tvCourseType" style="@style/CockpitLabel" android:textColor="?attr/colorPrimary" />
+        <LinearLayout android:id="@+id/infoCard" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:background="@drawable/telemetry_card" android:layout_marginVertical="6dp"
+            android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="6dp">
+            <LinearLayout style="@style/CockpitRow" android:orientation="horizontal" android:baselineAligned="false">
+                <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:layout_marginEnd="8dp">
+                    <TextView style="@style/CockpitLabel" android:text="@string/track_route_label" />
+                    <TextView android:id="@+id/tvLength" style="@style/CockpitNumber" />
+                </LinearLayout>
+                <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:layout_weight="1.2">
+                    <TextView style="@style/CockpitLabel" android:text="@string/track_best_automatic" />
+                    <TextView android:id="@+id/tvBestLap" style="@style/CockpitNumber" android:textColor="?attr/colorPrimary"
+                        android:text="@string/lap_time_placeholder" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/tvPointCount" style="@style/CockpitLabel" />
+            <TextView android:id="@+id/tvLastUsed" style="@style/CockpitLabel" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/viewStart" style="@style/ReceiverAction"
+            android:text="@string/map_start" android:enabled="false" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnStartSession"
+            style="@style/ReceiverAction" android:text="@string/start_session" android:enabled="false"
+            android:textColor="?attr/colorOnPrimary" app:backgroundTint="?attr/colorPrimary" />
+    </LinearLayout>
+</LinearLayout>

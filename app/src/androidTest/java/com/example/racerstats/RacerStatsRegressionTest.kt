@@ -11,7 +11,7 @@ import com.example.racerstats.track.TrackManager
 import com.example.racerstats.track.TrackMatcher
 import com.example.racerstats.track.db.RacerStatsDatabase
 import com.example.racerstats.track.model.GpsPoint
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -38,14 +38,14 @@ class RacerStatsRegressionTest {
                 assertTrue(model.timer.isRunning)
                 assertEquals(1, model.sessionLaps.value!!.size)
                 assertEquals(1, model.history.value!!.size)
-                activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_review
+                activity.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_review
             }
             assertVisible(scenario, R.id.tvTotalLaps)
             scenario.onActivity { activity ->
                 assertEquals("1", activity.findViewById<android.widget.TextView>(R.id.tvTotalLaps).text.toString())
             }
             scenario.onActivity { activity ->
-                activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_track
+                activity.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_track
             }
             assertVisible(scenario, R.id.fabAddTrack)
             scenario.onActivity { it.findViewById<android.view.View>(R.id.fabAddTrack).performClick() }
@@ -55,7 +55,7 @@ class RacerStatsRegressionTest {
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             assertVisible(scenario, R.id.tvLapTime)
             scenario.onActivity {
-                it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_track
+                it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_track
             }
             assertVisible(scenario, R.id.fabAddTrack)
             scenario.onActivity { activity -> ViewModelProvider(activity)[SessionViewModel::class.java].stop() }

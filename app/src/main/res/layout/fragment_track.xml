@@ -11,6 +11,7 @@
         android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="20dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/recordGps" style="@style/ReceiverButton" />
             <TextView android:id="@+id/recordingSubtitle" style="@style/TelemetryLabel" android:text="@string/recording_subtitle" android:layout_marginBottom="12dp" />
             <TextView android:id="@+id/mapStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:minHeight="48dp" android:paddingHorizontal="14dp" android:gravity="center_vertical" android:background="@drawable/telemetry_card"
