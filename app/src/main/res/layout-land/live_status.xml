@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectTrack"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent" android:layout_height="50dp"
+        android:text="@string/manual_track_selection" android:maxLines="1" android:ellipsize="end"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp"
+        android:autoSizeStepGranularity="1sp" android:paddingHorizontal="8dp"
+        android:textColor="@color/text" app:iconTint="?attr/colorPrimary" app:strokeColor="?attr/colorOutlineVariant"
+        app:icon="@drawable/ic_track" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/mediumCorner" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="vertical" android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton android:id="@+id/tvGpsStatus" style="@style/ReceiverButton" />
+        <include android:id="@+id/quality" layout="@layout/gps_readouts" />
+        <TextView android:id="@+id/obdSummary" style="@style/ReceiverReadout"
+            android:layout_marginTop="3dp" android:textColor="?attr/colorSecondary" />
+    </LinearLayout>
+</LinearLayout>

@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "RacerStats"
+rootProject.name = "RedArc"
 include(":app")
  

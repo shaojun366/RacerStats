@@ -1,0 +1,59 @@
+<resources>
+    <string name="receiver_title">定位设备</string>
+    <string name="receiver_phone">使用手机 GPS</string>
+    <string name="receiver_fallback">Dragy 信号中断时用手机 GPS</string>
+    <string name="receiver_find">搜索 Dragy Pro</string>
+    <string name="receiver_reconnect">连接已保存的 Dragy · %s</string>
+    <string name="receiver_stop">停止定位</string>
+    <string name="receiver_forget">忘记设备</string>
+    <string name="receiver_quality">%1$s Hz    /    卫星 %2$s    /    %3$s m</string>
+    <string name="receiver_status">当前定位源</string>
+    <string name="receiver_help">请先断开其他应用与 Dragy 的连接。换源时当前自动圈作废，录制另起一段。</string>
+    <string name="receiver_location_help">请允许使用精确位置并打开系统定位。手机 GPS 不需要蓝牙授权。</string>
+    <string name="receiver_nearby_help">连接 Dragy 需要附近设备权限。你仍可以选用手机 GPS。</string>
+    <string name="receiver_in_use">定位使用中</string>
+    <string name="dragy_scan">正在搜索 Dragy Pro…</string>
+    <string name="dragy_empty">没找到 Dragy。请开机并断开其他应用后重试。</string>
+    <string name="dragy_select">选择 Dragy Pro</string>
+    <string name="receiver_open">选择定位设备</string>
+    <string name="receiver_back">返回赤弧</string>
+    <style name="ReceiverAction" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="shapeAppearance">?attr/instrumentControls</item>
+        <item name="cornerRadius">?attr/mediumCorner</item>
+    </style>
+    <style name="ReceiverPanel">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_margin">6dp</item>
+    </style>
+    <style name="ReceiverReadout" parent="TelemetryLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">26dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="ReceiverButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="icon">@drawable/ic_gps</item>
+        <item name="iconSize">18dp</item>
+        <item name="android:text">@string/receiver_open</item>
+    </style>
+</resources>

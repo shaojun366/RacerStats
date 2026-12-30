@@ -6,6 +6,8 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import com.example.racerstats.R
+import com.example.racerstats.appearance.skinBad
+import com.example.racerstats.appearance.skinGood
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.appearance.skinPrimary
 import com.example.racerstats.appearance.skinSecondary
@@ -74,8 +76,8 @@ internal fun FragmentObdBinding.render(state: Dashboard) {
     }
     val color = when (state.phase) {
         Phase.DEMO -> ctx.skinWarning
-        Phase.LIVE -> ctx.getColor(R.color.good)
-        Phase.ERROR -> ctx.getColor(R.color.bad)
+        Phase.LIVE -> ctx.skinGood
+        Phase.ERROR -> ctx.skinBad
         Phase.IDLE -> ctx.skinMuted
         else -> ctx.skinSecondary
     }

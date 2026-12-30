@@ -15,6 +15,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.racerstats.R
+import com.example.racerstats.location.openReceiver
+import com.example.racerstats.location.label
+import com.example.racerstats.SessionViewModel
+import androidx.fragment.app.activityViewModels
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.appearance.skinPrimary
 import com.example.racerstats.databinding.FragmentTrackBinding
@@ -71,6 +75,9 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
         super.onViewCreated(view, savedInstanceState)
 
         mapsConfigured = MapSupport.bind(this, R.id.map, binding.mapStatus, binding.routePreview, this)
+        val session by activityViewModels<SessionViewModel>()
+        binding.recordGps.setOnClickListener { requireActivity().openReceiver() }
+        session.location.receiver.observe(viewLifecycleOwner) { binding.recordGps.text = it.label() }
         binding.toolbar.setNavigationOnClickListener { requestExit() }
         setupUI()
         observeViewModel()
@@ -224,7 +231,7 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
     private fun updateTrackDisplay(points: List<GpsPoint>) {
         updatePointCount(points)
         val lines = viewModel.linePreviewState.value
-        binding.routePreview.setRoute(points, lines.startLine, lines.finishLine)
+        binding.routePreview.setRoute(points, lines.startLine, lines.finishLine, markLastPoint = true)
         currentTrackPolylines.forEach { it.remove() }
         currentTrackPolylines.clear()
         if (points.isEmpty()) {
@@ -242,7 +249,7 @@ open class TrackFragment : Fragment(), OnMapReadyCallback {
     }
 
     private fun renderLinePreview(state: LinePreviewState) {
-        binding.routePreview.setRoute(viewModel.currentTrackPoints.value, state.startLine, state.finishLine)
+        binding.routePreview.setRoute(viewModel.currentTrackPoints.value, state.startLine, state.finishLine, markLastPoint = true)
         updateStartLineDisplay(state)
         updateFinishLineDisplay(state)
     }

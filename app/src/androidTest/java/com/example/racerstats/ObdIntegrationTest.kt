@@ -12,6 +12,7 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.pressKey
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -20,7 +21,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.racerstats.obd.ElmLink
 import com.example.racerstats.obd.ObdViewModel
 import com.example.racerstats.obd.Phase
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import java.io.EOFException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
@@ -37,12 +38,19 @@ import org.junit.runner.RunWith
 class ObdIntegrationTest {
     @Test fun pairingHintsAreAvailableBeforeSelectingAnyDevice() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
+            scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
             onView(withId(R.id.obdConnect)).perform(click())
-            for (term in listOf("OBDII", "OBD2", "1234", "0000")) {
-                onView(withText(containsString(term))).check(matches(isDisplayed()))
+            val names = onView(withText(R.string.obd_pair_names)).check(matches(isDisplayed()))
+            for (term in listOf("KONNWEI OBDII", "OBD2", "ELM327")) {
+                names.check(matches(withText(containsString(term))))
             }
+            val codes = onView(withText(R.string.obd_pair_code)).check(matches(isDisplayed()))
+            for (code in listOf("1234", "0000")) codes.check(matches(withText(containsString(code))))
+            onView(withText(R.string.obd_pair_note)).check(matches(withText(containsString("KW901"))))
             onView(withText(R.string.obd_settings)).check(matches(isDisplayed()))
+            for (action in listOf(R.id.classic, R.id.ble, R.id.wifi)) {
+                onView(withId(action)).check(matches(isCompletelyDisplayed()))
+            }
             onView(withText(R.string.obd_wifi)).perform(click())
             onView(withId(R.id.obdIp)).check(matches(isDisplayed()))
             pressBack()
@@ -53,7 +61,7 @@ class ObdIntegrationTest {
     @Test fun editingWifiAddressDoesNotTintTheWholeDashboard() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
+            scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
             fun dashboardMargin(): Int {
                 instrumentation.waitForIdleSync()
                 val position = IntArray(2)
@@ -84,7 +92,7 @@ class ObdIntegrationTest {
     @Test fun demoIsOptInSurvivesRotationAndStopsOnTabChange() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             fun tab(id: Int) {
-                scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = id }
+                scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = id }
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             }
             fun checkDemo(active: Boolean) {
@@ -157,7 +165,7 @@ class ObdIntegrationTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val instrumentation = InstrumentationRegistry.getInstrumentation()
             lateinit var model: ObdViewModel
-            scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
+            scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_obd }
             instrumentation.waitForIdleSync()
             scenario.onActivity {
                 model = ViewModelProvider(it)[ObdViewModel::class.java]

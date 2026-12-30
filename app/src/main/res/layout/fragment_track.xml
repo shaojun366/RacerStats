@@ -11,13 +11,14 @@
         android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="20dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/recordGps" style="@style/ReceiverButton" />
             <TextView android:id="@+id/recordingSubtitle" style="@style/TelemetryLabel" android:text="@string/recording_subtitle" android:layout_marginBottom="12dp" />
             <TextView android:id="@+id/mapStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:minHeight="48dp" android:paddingHorizontal="14dp" android:gravity="center_vertical" android:background="@drawable/telemetry_card"
+                android:minHeight="48dp" android:paddingHorizontal="14dp" android:gravity="center_vertical" android:background="?attr/instrumentHero"
                 android:textColor="?attr/colorPrimary" android:textSize="12sp" android:lineSpacingExtra="4dp"
                 android:clickable="true" android:focusable="true" android:visibility="gone" android:layout_marginBottom="12dp" />
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="280dp"
-                app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="?attr/colorOutlineVariant">
+                app:cardCornerRadius="?attr/mapCorner" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="?attr/colorOutlineVariant">
                 <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
                     <androidx.fragment.app.FragmentContainerView android:id="@+id/map"
                         android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -26,7 +27,7 @@
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
             <LinearLayout android:id="@+id/statsContainer" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="18dp" android:background="@drawable/telemetry_card" android:layout_marginTop="16dp">
+                android:orientation="vertical" android:padding="18dp" android:background="?attr/instrumentPanel" android:layout_marginTop="16dp">
                 <TextView android:id="@+id/recordingState" style="@style/TelemetryLabel" android:text="@string/recording_ready" android:textColor="?attr/colorPrimary" />
                 <TextView android:id="@+id/tvDistance" style="@style/TelemetryValue" android:text="@string/track_distance_zero" android:textSize="30sp" />
                 <TextView android:id="@+id/tvPointCount" style="@style/TelemetryLabel" android:text="@string/track_points_zero" android:layout_marginTop="6dp" />
@@ -44,14 +45,15 @@
     <LinearLayout android:id="@+id/actionsContainer" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="6dp" android:paddingBottom="8dp" android:background="?android:attr/colorBackground">
         <com.google.android.material.button.MaterialButton android:id="@+id/btnStartFinish"
-            android:layout_width="match_parent" android:layout_height="56dp" android:text="@string/start_recording" app:cornerRadius="16dp" />
+            android:foreground="?attr/actionGuides"
+            android:layout_width="match_parent" android:layout_height="56dp" android:text="@string/start_recording" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/actionCorner" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <com.google.android.material.button.MaterialButton android:id="@+id/btnPause"
                 style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="52dp" android:text="@string/pause" android:layout_marginEnd="6dp" app:cornerRadius="16dp" />
+                android:layout_height="52dp" android:text="@string/pause" android:layout_marginEnd="6dp" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/actionCorner" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnSetLine"
                 style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="52dp" android:text="@string/set_line" app:cornerRadius="16dp" />
+                android:layout_height="52dp" android:text="@string/set_line" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/actionCorner" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -1,6 +1,8 @@
 package com.example.racerstats
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.View
@@ -13,6 +15,12 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.test.filters.SdkSuppress
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.racerstats.maps.MapSupport
@@ -27,7 +35,7 @@ import com.example.racerstats.track.model.TrackLine
 import com.example.racerstats.track.model.TrackPoint
 import com.example.racerstats.track.ui.TrackListAdapter
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.Assume.assumeFalse
@@ -48,7 +56,8 @@ class TrackUiIntegrationTest {
         val db = RacerStatsDatabase.open(context)
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_track }
+                selectTestOrientation(scenario)
+                scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_track }
                 awaitUi(scenario, "Library not ready") { it.findViewById<View>(R.id.fabAddTrack)?.isShown == true }
                 scenario.onActivity { it.findViewById<View>(R.id.fabAddTrack).performClick() }
                 awaitUi(scenario, "Recording not ready") { it.findViewById<View>(R.id.btnStartFinish)?.isShown == true }
@@ -74,6 +83,7 @@ class TrackUiIntegrationTest {
                 awaitUi(scenario, "Gate generation was unavailable") {
                     it.findViewById<TextView>(R.id.btnStartFinish).text.toString() == context.getString(R.string.recording_generate)
                 }
+                capturePreview("track-active.png")
                 scenario.onActivity { it.findViewById<View>(R.id.btnStartFinish).performClick() }
                 clickDialogPositiveButton(scenario)
                 scenario.recreate()
@@ -138,8 +148,9 @@ class TrackUiIntegrationTest {
         db.trackDao().saveTrackWithDetails(track, storedPoints, line)
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                selectTestOrientation(scenario)
                 scenario.onActivity { activity ->
-                    activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_track
+                    activity.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_track
                 }
                 awaitUi(scenario, "Saved course did not appear in library") { activity ->
                     val list = activity.findViewById<RecyclerView>(R.id.rvTracks)
@@ -170,6 +181,10 @@ class TrackUiIntegrationTest {
                     }
                 }
                 capturePreview("track-detail.png")
+                onView(withId(R.id.viewStart)).perform(click())
+                onView(withText(R.string.map_start_disclosure)).check(matches(isDisplayed()))
+                onView(withText(R.string.cancel)).perform(click())
+                onView(withId(R.id.btnStartSession)).check(matches(isDisplayed()))
                 scenario.onActivity {
                     assertTrue(it.findViewById<MaterialToolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_edit, 0))
                 }
@@ -198,6 +213,13 @@ class TrackUiIntegrationTest {
                         .hideSoftInputFromWindow(field.windowToken, 0)
                     assertTrue(activity.findViewById<View>(R.id.fabSave).isEnabled)
                     assertActionOnScreen(activity, R.id.fabSave)
+                    if (!MapSupport.isConfigured(context) &&
+                        activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                    ) {
+                        assertActionOnScreen(activity, R.id.tilName)
+                        assertActionOnScreen(activity, R.id.routePreviewStart)
+                        assertActionOnScreen(activity, R.id.startLineHint)
+                    }
                 }
                 capturePreview("track-edit.png")
                 scenario.onActivity { it.findViewById<View>(R.id.fabSave).performClick() }
@@ -241,6 +263,15 @@ class TrackUiIntegrationTest {
         } finally {
             db.trackDao().deleteTrackWithDetails(track)
             db.close()
+        }
+    }
+
+    private fun selectTestOrientation(scenario: ActivityScenario<MainActivity>) {
+        // A portrait-only launcher can override the emulator's rotation lock between scenarios.
+        if (InstrumentationRegistry.getArguments().getString("trackOrientation") != "landscape") return
+        scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        awaitUi(scenario, "Could not rotate to landscape") {
+            it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         }
     }
 

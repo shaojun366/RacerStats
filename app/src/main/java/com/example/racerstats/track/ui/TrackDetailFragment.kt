@@ -15,6 +15,10 @@ import androidx.navigation.fragment.navArgs
 import com.example.racerstats.R
 import com.example.racerstats.databinding.FragmentTrackDetailBinding
 import com.example.racerstats.maps.MapSupport
+import com.example.racerstats.maps.startMarker
+import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.net.Uri
 import com.example.racerstats.maps.addTrackPolylines
 import com.example.racerstats.timing.TimingCourse
 import com.example.racerstats.track.TrackViewModel
@@ -80,9 +84,23 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
     
     private fun setupClickListeners() {
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.viewStart.setOnClickListener {
+            val track = viewModel.trackDetails.value ?: return@setOnClickListener
+            val link = startMarker(track.startLine, track.points.firstOrNull()) ?: return@setOnClickListener
+            MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.map_start)
+                .setMessage(R.string.map_start_disclosure)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.map_open) { _, _ ->
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+                    } catch (_: ActivityNotFoundException) {
+                        Snackbar.make(binding.root, R.string.map_missing, Snackbar.LENGTH_LONG).show()
+                    }
+                }.show()
+        }
         binding.btnStartSession.setOnClickListener {
             if (session.selectTrack(args.trackId)) {
-                requireActivity().findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav)
+                requireActivity().findViewById<com.google.android.material.navigation.NavigationBarView>(R.id.bottomNav)
                     .selectedItemId = R.id.nav_live
             } else {
                 Snackbar.make(binding.root, R.string.track_selection_locked, Snackbar.LENGTH_LONG).show()
@@ -153,6 +171,7 @@ class TrackDetailFragment : Fragment(), OnMapReadyCallback {
                 R.string.track_created_short,
                 dateFormat.format(Date(trackDetails.track.createdAt))
             )
+            viewStart.isEnabled = startMarker(trackDetails.startLine, trackDetails.points.firstOrNull()) != null
             btnStartSession.isEnabled = trackDetails.startLine != null && trackDetails.track.length >= 100f
             routePreview.setRoute(trackDetails.points, trackDetails.startLine, trackDetails.finishLine)
         }

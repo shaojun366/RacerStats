@@ -1,24 +1,27 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingHorizontal="22dp" android:paddingTop="10dp">
+        android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="10dp">
+        <TextView style="@style/ReceiverReadout" android:layout_height="32dp" android:text="@string/obd_choose"
+            android:textColor="@color/text" android:autoSizeMaxTextSize="21sp" android:textStyle="bold" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:padding="14dp" android:background="@drawable/obd_tile">
-            <TextView style="@style/ObdCaption" android:text="@string/obd_pair_heading"
+            android:orientation="vertical" android:paddingHorizontal="10dp" android:paddingVertical="6dp"
+            android:background="@drawable/obd_tile">
+            <TextView style="@style/ReceiverReadout" android:text="@string/obd_pair_heading"
+                android:autoSizeMaxTextSize="12sp" android:layout_height="19dp"
                 android:textColor="?attr/colorSecondary" android:textStyle="bold" />
-            <TextView style="@style/ObdCaption" android:text="@string/obd_pair_names"
-                android:layout_marginTop="7dp" android:textSize="15sp" android:textStyle="bold"
-                android:fontFamily="monospace" android:textColor="@color/text" />
-            <TextView style="@style/ObdCaption" android:layout_marginTop="4dp"
-                android:text="@string/obd_pair_code" android:textSize="15sp" android:textColor="@color/text" />
-            <TextView style="@style/ObdCaption" android:layout_marginTop="8dp"
-                android:text="@string/obd_pair_note" android:lineSpacingExtra="2dp" />
+            <TextView style="@style/ReceiverReadout" android:text="@string/obd_pair_names" android:layout_height="22dp"
+                android:autoSizeMaxTextSize="16sp" android:textStyle="bold" android:textColor="@color/text" />
+            <TextView style="@style/ReceiverReadout" android:text="@string/obd_pair_code" android:layout_height="22dp"
+                android:autoSizeMaxTextSize="15sp" android:textColor="@color/text" />
+            <TextView style="@style/ReceiverReadout" android:text="@string/obd_pair_note"
+                android:layout_height="52dp" android:maxLines="4" android:autoSizeMaxTextSize="13sp" />
         </LinearLayout>
-        <com.google.android.material.button.MaterialButton android:id="@+id/classic"
-            style="@style/AdapterChoice" android:text="@string/obd_classic" android:layout_marginTop="12dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/classic" style="@style/ReceiverAction" android:layout_height="48dp"
+            android:layout_marginTop="6dp" android:text="@string/obd_classic" />
         <com.google.android.material.button.MaterialButton android:id="@+id/ble"
-            style="@style/AdapterChoice" android:text="@string/obd_ble" />
+            style="@style/ReceiverAction" android:layout_height="48dp" android:text="@string/obd_ble" />
         <com.google.android.material.button.MaterialButton android:id="@+id/wifi"
-            style="@style/AdapterChoice" android:text="@string/obd_wifi" />
+            style="@style/ReceiverAction" android:layout_height="48dp" android:text="@string/obd_wifi" />
     </LinearLayout>
 </ScrollView>

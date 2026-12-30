@@ -1,4 +1,27 @@
-# RacerStats v1.0.1 Release Notes
+# RED ARC 1.4.0
+
+[下载 Android 测试包](https://github.com/shaojun366/red-arc/raw/refs/heads/android-beta/downloads/RedArc-1.4.0.apk) · [查看界面](docs/preview.md) · [验证范围](docs/verification-1.4.0.md)
+
+- 「设置 → 界面皮肤」新增指挥中枢，取代旧黑金。原来选择黑金的设备会自动使用新皮肤。保留熔岩红、脉冲紫、冰川蓝。
+- 计时、车速和转速使用七段数码显示。分区编号、直角仪表框、斜纹和切角按键贯穿实时、赛道、回顾与车况。窄横屏仅保留编号，为圈数和连接状态留出空间。
+- 指挥中枢的本地轨迹用浅灰表示路线，黄色表示起点，红色表示独立终点。圈速回顾用黄色标出本次最佳。
+- 桌面名称改为 RED ARC，仓库迁至 [shaojun366/red-arc](https://github.com/shaojun366/red-arc)。Android 应用 ID 仍为 `com.example.racerstats`，版本代码 6，最低 Android 8.0。使用同一证书可直接覆盖安装。
+
+## 赤弧 RED ARC 1.3.1
+
+本地测试版 · Android 8.0 及以上 · 包名 `com.example.racerstats`
+
+- 横屏采用左侧导航，计时、车况和录制页的主要数据与操作同屏显示。修复横屏切回竖屏时 GPS 读数恢复失败的问题。
+- 「设置 → 定位设备」支持手机 GPS、Dragy Pro 优先和仅用 Dragy Pro。默认开启手机回退，定位源切换时中止当前自动圈并将录制轨迹分段。
+- 外置定位与车况可同时使用。支持经典蓝牙和兼容的 BLE 串口适配器，连接提示加入 KONNWEI 常用名称与配对码。真实适配器在应用内换页时保留连接。
+- 默认使用本地北向轨迹、起终点、比例尺和最新轨迹点。赛道详情可确认后用高德查看单个起点，无需申请密钥。
+- 使用与 1.2 相同的签名覆盖安装即可。无需卸载，保留本地赛道、圈速和配色。1.3.1 的版本代码为 5。
+
+[定位和双设备指南](docs/dragy-pro.md) · [横屏截图](docs/preview.md) · [兼容范围](docs/ghibli-elm327.md) · [1.3.1 验证记录](docs/verification-1.3.1.md)
+
+---
+
+# 早期版本 1.0.1
 
 ## 🎉 新版本发布 - 赛道构建功能初步实现
 
@@ -67,9 +90,9 @@
 - **存储空间**: 建议保留至少 50MB 可用空间
 
 ### 🔗 **相关链接**
-- **GitHub 仓库**: https://github.com/shaojun366/RacerStats
-- **问题反馈**: https://github.com/shaojun366/RacerStats/issues
-- **开发文档**: [docs/开发日志.md](https://github.com/shaojun366/RacerStats/blob/main/docs/开发日志.md)
+- [GitHub 仓库](https://github.com/shaojun366/red-arc)
+- [问题反馈](https://github.com/shaojun366/red-arc/issues)
+- [项目预览](docs/preview.md)
 
 ### 🚀 **下个版本预告**
 - [ ] Release APK 构建和签名

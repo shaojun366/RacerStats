@@ -1,0 +1,61 @@
+<resources>
+    <attr name="sectorStyle" format="reference" />
+    <attr name="commandDisplay" format="boolean" />
+    <attr name="lapClockColor" format="color" />
+    <attr name="instrumentPanel" format="reference" />
+    <attr name="instrumentHero" format="reference" />
+    <attr name="instrumentBanner" format="reference" />
+    <attr name="instrumentMarks" format="reference" />
+    <attr name="actionGuides" format="reference" />
+    <attr name="navActiveColor" format="color" />
+    <attr name="instrumentControls" format="reference" />
+    <attr name="compactCorner" format="dimension" />
+    <attr name="mediumCorner" format="dimension" />
+    <attr name="panelCorner" format="dimension" />
+    <attr name="actionCorner" format="dimension" />
+    <attr name="mapCorner" format="dimension" />
+    <attr name="instrumentGood" format="color" />
+    <attr name="instrumentBad" format="color" />
+    <style name="ArcRounded">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+    <style name="ArcCut">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+    <attr name="obdStatusMark" format="reference" />
+    <dimen name="sector_width">82dp</dimen>
+    <string name="sector_timing_full" translatable="false">"01  TIMING"</string>
+    <string name="sector_track_full" translatable="false">"02  TRACK"</string>
+    <string name="sector_log_full" translatable="false">"03  LOG"</string>
+    <string name="sector_engine_full" translatable="false">"04  ENGINE"</string>
+    <string name="sector_timing" translatable="false">@string/sector_timing_full</string>
+    <string name="sector_track" translatable="false">@string/sector_track_full</string>
+    <string name="sector_log" translatable="false">@string/sector_log_full</string>
+    <string name="sector_engine" translatable="false">@string/sector_engine_full</string>
+    <style name="HiddenSector">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+    <style name="CommandSector">
+        <item name="android:layout_width">@dimen/sector_width</item>
+        <item name="android:layout_height">18dp</item>
+        <item name="android:layout_marginEnd">7dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">7sp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
+        <item name="android:background">@drawable/command_sector</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+</resources>

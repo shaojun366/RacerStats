@@ -1,22 +1,15 @@
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:paddingHorizontal="14dp" android:clipToPadding="false" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:baselineAligned="false"
-        android:paddingVertical="3dp" android:gravity="center_vertical">
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical">
-            <include android:id="@+id/cluster" layout="@layout/obd_cluster" />
-            <TextView android:id="@+id/obdHint" style="@style/ObdCaption"
-                android:layout_width="match_parent" android:gravity="center"
-                android:paddingTop="3dp" android:text="@string/obd_hint" />
-            <include android:id="@+id/actions" layout="@layout/obd_actions"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp">
-            <include android:id="@+id/metrics" layout="@layout/obd_metrics" />
-        </LinearLayout>
+    android:orientation="horizontal" android:baselineAligned="false"
+    android:gravity="center_vertical" android:paddingHorizontal="@dimen/cockpit_inset">
+    <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:gravity="center_vertical" android:paddingVertical="4dp">
+        <include android:id="@+id/cluster" layout="@layout/obd_cluster" />
+        <TextView android:id="@+id/obdHint" style="@style/CockpitLabel" android:layout_height="0dp"
+            android:layout_weight="1" android:gravity="center" android:maxLines="2"
+            android:text="@string/obd_hint" />
+        <include android:id="@+id/actions" layout="@layout/obd_actions" />
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="@dimen/cockpit_inset">
+        <include android:id="@+id/metrics" layout="@layout/obd_metrics" />
+    </LinearLayout>
+</LinearLayout>

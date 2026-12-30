@@ -12,15 +12,19 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.example.racerstats.appearance.Skin
+import com.example.racerstats.appearance.installCommandGrid
 import com.example.racerstats.appearance.openAppearance
 import com.example.racerstats.obd.ObdFragment
+import com.example.racerstats.obd.ObdViewModel
+import com.example.racerstats.obd.Phase
 import com.example.racerstats.track.TrackFragment
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val session: SessionViewModel by viewModels()
+    private val instruments: ObdViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val skin = Skin.current(this)
@@ -29,7 +33,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         findViewById<View>(R.id.settings).setOnClickListener { openAppearance() }
         val pager = findViewById<ViewPager2>(R.id.viewPager)
-        val navigation = findViewById<BottomNavigationView>(R.id.bottomNav)
+        pager.installCommandGrid()
+        val navigation = findViewById<NavigationBarView>(R.id.bottomNav)
         val brand = findViewById<View>(R.id.brandBar)
         pager.adapter = PagerAdapter(this)
         pager.isUserInputEnabled = false
@@ -48,7 +53,9 @@ class MainActivity : AppCompatActivity() {
             override fun onPageSelected(position: Int) {
                 val destination = destinations[position]
                 navigation.menu.findItem(destination).isChecked = true
-                brand.isVisible = destination != R.id.nav_obd
+                if (destination != R.id.nav_obd && instruments.state.value.phase == Phase.DEMO) instruments.stop()
+                brand.isVisible = navigation is com.google.android.material.navigationrail.NavigationRailView ||
+                    destination != R.id.nav_obd
             }
         })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -72,7 +79,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        if (!isChangingConfigurations) session.onBackground()
+        if (!isChangingConfigurations) {
+            session.onBackground()
+            instruments.stop()
+        }
         super.onStop()
     }
 

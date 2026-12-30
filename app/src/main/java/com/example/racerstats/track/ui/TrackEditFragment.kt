@@ -196,7 +196,7 @@ class TrackEditFragment : Fragment() {
         if (etName.text?.toString() != state.name) etName.setText(state.name)
         cbSeparateFinishLine.isChecked = state.hasSeparateFinishLine
         updatingUi = false
-        finishSection.visibility = if (state.hasSeparateFinishLine) View.VISIBLE else View.GONE
+        finishSection.visibility = if (mapsConfigured && state.hasSeparateFinishLine) View.VISIBLE else View.GONE
 
         val saving = viewModel.isSaving.value
         val ready = !saving && !state.isLoading && state.trackId != null
@@ -219,8 +219,14 @@ class TrackEditFragment : Fragment() {
         updateHint(finishLineHint, state.finishLine, state.isSettingLine && !editingStart)
         renderLine(state.startLine, true)
         renderLine(state.finishLine.takeIf { state.hasSeparateFinishLine }, false)
-        routePreviewStart.setRoute(state.points, state.startLine, state.finishLine)
-        routePreviewFinish.setRoute(state.points, state.startLine, state.finishLine)
+        if (!mapsConfigured) {
+            // One local drawing shows both gates. Separate map controls are only needed for editing.
+            routePreviewStart.setRoute(state.points, state.startLine, state.finishLine)
+            if (state.hasSeparateFinishLine) {
+                tvStartLine.setText(R.string.editor_both_gates)
+                startLineHint.text = getString(R.string.editor_gate_widths, startLineHint.text, finishLineHint.text)
+            } else tvStartLine.setText(R.string.editor_start_title)
+        }
         renderPreview()
         positionMaps(state)
     }

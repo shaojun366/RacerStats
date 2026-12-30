@@ -6,13 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.example.racerstats.appearance.skinGood
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.databinding.FragmentReviewBinding
 import com.example.racerstats.history.summarizeLaps
@@ -120,8 +120,8 @@ class ReviewFragment : Fragment(R.layout.fragment_review) {
             holder.date.text = SimpleDateFormat("MM/dd HH:mm", Locale.getDefault()).format(Date(lap.createdAt))
             holder.track.text = if (lap.trackId != null) context.getString(R.string.automatic_lap_label, lap.trackName ?: "未命名赛道")
                 else context.getString(R.string.manual_lap_label)
-            holder.time.setTextColor(ContextCompat.getColor(context, if (lap.duration == best) R.color.good else R.color.text))
-            holder.delta.setTextColor(if (lap.duration == best) context.getColor(R.color.good) else context.skinMuted)
+            holder.time.setTextColor(if (lap.duration == best) context.skinGood else context.getColor(R.color.text))
+            holder.delta.setTextColor(if (lap.duration == best) context.skinGood else context.skinMuted)
         }
     }
 

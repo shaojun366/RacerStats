@@ -1,0 +1,8 @@
+<resources>
+    <!-- Leave the status, lap count and reset action room on a split dashboard. -->
+    <dimen name="sector_width">40dp</dimen>
+    <string name="sector_timing" translatable="false">01</string>
+    <string name="sector_track" translatable="false">02</string>
+    <string name="sector_log" translatable="false">03</string>
+    <string name="sector_engine" translatable="false">04</string>
+</resources>

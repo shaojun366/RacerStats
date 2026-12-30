@@ -22,7 +22,7 @@ import com.example.racerstats.obd.ElmLink
 import com.example.racerstats.obd.ObdViewModel
 import com.example.racerstats.obd.Phase
 import com.example.racerstats.obd.Pid
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -40,7 +40,7 @@ class InstrumentsIntegrationTest {
     private fun open(scenario: ActivityScenario<MainActivity>): ObdViewModel {
         lateinit var model: ObdViewModel
         scenario.onActivity {
-            it.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_obd
+            it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_obd
             model = ViewModelProvider(it)[ObdViewModel::class.java]
         }
         instrumentation.waitForIdleSync()
@@ -104,6 +104,29 @@ class InstrumentsIntegrationTest {
                     onView(withId(id)).check(matches(isCompletelyDisplayed()))
                 }
             }
+        }
+    }
+
+    @Test fun realAdapterStaysConnectedAcrossTabsAndStopsWhenBackgrounded(): Unit = runBlocking {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val model = open(scenario)
+            val engine = adapter { if (it == "0100") "410000100000" else "410C2EE0" }
+            scenario.onActivity { model.connect { engine } }
+            withTimeout(6000) { model.state.first { it.phase == Phase.LIVE } }
+            for (id in listOf(R.id.nav_live, R.id.nav_track, R.id.nav_obd)) {
+                scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = id }
+                instrumentation.waitForIdleSync()
+                onView(withId(when (id) {
+                    R.id.nav_live -> R.id.btnStart
+                    R.id.nav_track -> R.id.fabAddTrack
+                    else -> R.id.obdRpm
+                })).check(matches(isDisplayed()))
+                assertEquals(Phase.LIVE, model.state.value.phase)
+            }
+            scenario.onActivity { it.findViewById<NavigationBarView>(R.id.bottomNav).selectedItemId = R.id.nav_live }
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            assertEquals(Phase.IDLE, model.state.value.phase)
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         }
     }
 

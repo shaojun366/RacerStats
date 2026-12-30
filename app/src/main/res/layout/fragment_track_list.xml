@@ -8,8 +8,11 @@
     android:paddingHorizontal="20dp">
     <androidx.core.widget.NestedScrollView style="@style/LibrarySummary">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <TextView style="@style/TelemetryLabel"
-                android:layout_marginTop="20dp" android:text="@string/track_library_caption" android:textColor="?attr/colorPrimary" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
+                <TextView style="?attr/sectorStyle" android:text="@string/sector_track" />
+                <TextView style="@style/TelemetryLabel" android:text="@string/track_library_caption" android:textColor="?attr/colorPrimary" />
+            </LinearLayout>
             <TextView android:id="@+id/toolbar"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:text="@string/track_title"
@@ -56,8 +59,9 @@
         </FrameLayout>
 
         <com.google.android.material.button.MaterialButton android:id="@+id/fabAddTrack"
+            android:foreground="?attr/actionGuides"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginBottom="12dp" android:text="@string/add_track"
-            app:icon="@drawable/ic_add" app:iconGravity="textStart" app:cornerRadius="16dp" />
+            app:icon="@drawable/ic_add" app:iconGravity="textStart" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/actionCorner" />
     </LinearLayout>
 </LinearLayout>

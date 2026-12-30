@@ -1,5 +1,23 @@
 <resources>
     <style name="Base.Theme.RedArc" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="sectorStyle">@style/HiddenSector</item>
+        <item name="commandDisplay">false</item>
+        <item name="lapClockColor">@color/text</item>
+        <item name="instrumentPanel">@drawable/telemetry_card</item>
+        <item name="instrumentHero">@drawable/telemetry_card</item>
+        <item name="instrumentBanner">@null</item>
+        <item name="instrumentMarks">@drawable/ic_livery</item>
+        <item name="actionGuides">@null</item>
+        <item name="navActiveColor">?attr/colorSurfaceVariant</item>
+        <item name="instrumentControls">@style/ArcRounded</item>
+        <item name="compactCorner">6dp</item>
+        <item name="mediumCorner">12dp</item>
+        <item name="panelCorner">14dp</item>
+        <item name="actionCorner">16dp</item>
+        <item name="mapCorner">20dp</item>
+        <item name="instrumentGood">@color/good</item>
+        <item name="instrumentBad">@color/bad</item>
+        <item name="obdStatusMark">@drawable/ic_brand</item>
         <item name="colorOnPrimary">#100E10</item>
         <item name="colorOnSecondary">#100E10</item>
         <item name="colorOnSurface">@color/text</item>
@@ -18,7 +36,18 @@
         <item name="android:windowActionModeOverlay">true</item>
     </style>
     <style name="NavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">?attr/colorSurfaceVariant</item>
+        <item name="shapeAppearance">?attr/instrumentControls</item>
+        <item name="android:color">?attr/navActiveColor</item>
+    </style>
+    <style name="InstrumentRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?attr/instrumentPanel</item>
+    </style>
+    <style name="InstrumentStack">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">?attr/instrumentHero</item>
     </style>
     <style name="TelemetryLabel">
         <item name="android:layout_width">wrap_content</item>
@@ -39,11 +68,15 @@
         <item name="autoSizeMinTextSize">12sp</item>
         <item name="autoSizeMaxTextSize">22sp</item>
     </style>
-    <style name="TelemetryChip" parent="Widget.Material3.Chip.Assist">
-        <item name="chipBackgroundColor">?attr/colorSurfaceVariant</item>
-        <item name="chipStrokeWidth">0dp</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-        <item name="android:textSize">12sp</item>
-        <item name="ensureMinTouchTargetSize">false</item>
+    <style name="GpsReadout" parent="TelemetryLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
     </style>
 </resources>

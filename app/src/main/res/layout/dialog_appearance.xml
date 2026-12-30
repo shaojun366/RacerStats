@@ -6,7 +6,12 @@
         android:id="@+id/settingsBar" android:layout_width="match_parent" android:layout_height="56dp"
         android:background="?android:attr/colorBackground" app:title="@string/settings"
         app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
-        app:navigationContentDescription="@string/back_settings" />
+        app:navigationContentDescription="@string/back_settings">
+        <com.google.android.material.button.MaterialButton android:id="@+id/gpsSettings"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:layout_gravity="end|center_vertical"
+            android:text="@string/receiver_title" app:icon="@drawable/ic_gps" />
+    </com.google.android.material.appbar.MaterialToolbar>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" />
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">

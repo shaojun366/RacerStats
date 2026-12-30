@@ -22,16 +22,20 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.racerstats.R
+import com.example.racerstats.SessionViewModel
+import com.example.racerstats.location.label
+import androidx.core.view.isVisible
+import android.content.res.Configuration
 import com.example.racerstats.appearance.openAppearance
 import com.example.racerstats.databinding.DialogObdConnectionBinding
 import com.example.racerstats.databinding.DialogObdWifiBinding
 import com.example.racerstats.databinding.FragmentObdBinding
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class ObdFragment : Fragment(R.layout.fragment_obd) {
     private val model: ObdViewModel by activityViewModels()
+    private val timing: SessionViewModel by activityViewModels()
     private var dialog: AlertDialog? = null
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (view != null) {
@@ -49,6 +53,11 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = FragmentObdBinding.bind(view)
         ui.setupMetrics()
+        ui.cluster.obdSettings.isVisible = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+        timing.location.receiver.observe(viewLifecycleOwner) { state ->
+            ui.cluster.obdGps.isVisible = state.running
+            ui.cluster.obdGps.text = state.label()
+        }
         ui.cluster.obdSettings.setOnClickListener { requireActivity().openAppearance() }
         ui.actions.obdConnect.setOnClickListener {
             if (model.state.value.isConnectedOrConnecting) model.stop() else chooseAdapter()
@@ -67,13 +76,17 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
 
     private fun chooseAdapter() {
         val choices = DialogObdConnectionBinding.inflate(layoutInflater)
+        val horizontal = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val prompt = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.obd_choose)
             .setView(choices.root)
             .setNeutralButton(R.string.obd_settings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             }
             .setNegativeButton(R.string.cancel, null).show()
+        if (horizontal || resources.configuration.screenWidthDp < 360) {
+            prompt.window?.setLayout((resources.displayMetrics.widthPixels * 0.96).toInt(),
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
         dialog = prompt
         choices.classic.setOnClickListener {
             prompt.dismiss()
@@ -108,7 +121,14 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
         try {
             val devices = if (adapter.isEnabled) adapter.bondedDevices.orEmpty()
                 .filter { it.type != BluetoothDevice.DEVICE_TYPE_LE }
-                .sortedBy { it.name } else emptyList()
+                .sortedWith(compareBy<BluetoothDevice> {
+                    val name = it.name.orEmpty()
+                    when {
+                        name.contains("konnwei", true) -> 0
+                        name.contains("obd", true) || name.contains("elm327", true) -> 1
+                        else -> 2
+                    }
+                }.thenBy { it.name }) else emptyList()
             builder.setNeutralButton(R.string.obd_settings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             }
@@ -151,7 +171,7 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
             return
         }
         val app = ctx.applicationContext
-        dialog = showBlePicker(ctx) { device -> model.connect { AndroidBleLink(app, device) } }
+        dialog = showBlePicker(ctx) { device, _ -> model.connect { AndroidBleLink(app, device) } }
     }
 
     private fun showPermissionHelp(message: Int = R.string.obd_err_permission) {
@@ -223,16 +243,8 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
             .setMessage(info).setPositiveButton(R.string.close, null).show()
     }
 
-    override fun onPause() {
-        // A Bluetooth pairing dialog can briefly pause the activity without leaving this page.
-        val tabs = requireActivity().findViewById<BottomNavigationView>(R.id.bottomNav)
-        if (tabs.selectedItemId != R.id.nav_obd) model.stop()
-        super.onPause()
-    }
-
     override fun onStop() {
         dialog?.dismiss()
-        if (!requireActivity().isChangingConfigurations) model.stop()
         super.onStop()
     }
 

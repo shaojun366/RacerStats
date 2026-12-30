@@ -5,7 +5,6 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.racerstats.location.LocationManager
@@ -31,9 +30,9 @@ import javax.inject.Inject
 @HiltViewModel
 class SessionViewModel @Inject constructor(
     application: Application,
-    private val trackManager: TrackManager
+    private val trackManager: TrackManager,
+    val location: LocationManager
 ) : AndroidViewModel(application) {
-    val location = LocationManager(application)
     val timer = SessionTimer { SystemClock.elapsedRealtime() }
     private val lapManager = LapManager()
     private val preferences = application.getSharedPreferences("lap_history", 0)
@@ -59,6 +58,8 @@ class SessionViewModel @Inject constructor(
     private var lastTimestamp: Long? = null
     private var distance = 0f
     private var lastFixAt = 0L
+    private var lastSource: LocationManager.Source? = null
+    private var lastStream: Long? = null
     private var gpsEnabled = false
     var speedKmh = 0f
         private set
@@ -68,7 +69,8 @@ class SessionViewModel @Inject constructor(
         private set
     var gpsAccuracy: Float? = null
         private set
-    val hasFreshFix: Boolean get() = lastFixAt > 0 && SystemClock.elapsedRealtime() - lastFixAt <=
+    val hasFreshFix: Boolean get() = lastFixAt > 0 &&
+        (lastStream == 0L || location.receiver.value?.source == lastSource) && SystemClock.elapsedRealtime() - lastFixAt <=
         if (isAutomatic) AutomaticLapTimer.MAX_FIX_GAP_MS else 5_000L
     val isAutomatic: Boolean get() = _selectedTrack.value != null
     val isSessionActive: Boolean get() = automaticArmed || automaticPaused || timer.isRunning || timer.isPaused
@@ -76,8 +78,9 @@ class SessionViewModel @Inject constructor(
     val isWaitingForStart: Boolean get() = isAutomatic && automaticArmed && automaticTimer?.isTiming != true
     val canPause: Boolean get() = if (isAutomatic) automaticArmed else timer.isRunning
 
-    private val locationObserver = Observer<LocationManager.LocationData>(::onLocationData)
-    init { location.locationData.observeForever(locationObserver) }
+    init {
+        viewModelScope.launch { location.locationUpdates.collect(::onLocationData) }
+    }
 
     fun selectTrack(trackId: String?): Boolean {
         if (isSessionActive) {
@@ -117,6 +120,14 @@ class SessionViewModel @Inject constructor(
     fun enableGps() {
         location.startUpdates()
         gpsEnabled = true
+    }
+
+    fun disableGps() {
+        if (isSessionActive) return
+        gpsEnabled = false
+        location.stopLocationUpdates()
+        lastFixAt = 0L
+        speedKmh = 0f
     }
 
     fun start() {
@@ -209,6 +220,19 @@ class SessionViewModel @Inject constructor(
         val receivedAt = SystemClock.elapsedRealtime()
         if (data.timestamp > receivedAt + 100 || receivedAt - data.timestamp > 5_000 ||
             data.timestamp <= (lastTimestamp ?: Long.MIN_VALUE)) return
+        if (lastSource != null && (lastSource != data.source || lastStream != data.stream)) {
+            lastTimestamp = null
+            comparison = null
+            if (automaticArmed) {
+                fixTimeout?.cancel()
+                val wasTiming = automaticTimer?.isTiming == true
+                automaticTimer?.reset()
+                timer.reset()
+                if (wasTiming) _notice.value = "定位源已切换，本圈未记录。请重新通过起点"
+            }
+        }
+        lastSource = data.source
+        lastStream = data.stream
         speedKmh = data.speed.takeIf { it.isFinite() && it >= 0 }?.times(3.6f) ?: 0f
         lastFixAt = data.timestamp
         gpsAccuracy = data.accuracy.takeIf { it.isFinite() && it > 0 }
@@ -365,8 +389,7 @@ class SessionViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        location.locationData.removeObserver(locationObserver)
-        location.release()
+        location.stopLocationUpdates()
     }
 }
 
