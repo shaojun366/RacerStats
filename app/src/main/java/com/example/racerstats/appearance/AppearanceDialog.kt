@@ -30,6 +30,7 @@ class AppearanceDialog : DialogFragment(R.layout.dialog_appearance) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = DialogAppearanceBinding.bind(view)
+        view.installCommandGrid()
         ui.settingsBar.setNavigationOnClickListener { dismiss() }
         ui.gpsSettings.setOnClickListener {
             val host = requireActivity()

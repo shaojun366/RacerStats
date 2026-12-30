@@ -16,7 +16,7 @@
                 android:focusable="true" android:clickable="true" android:visibility="gone" />
         </LinearLayout>
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="1" app:cardCornerRadius="14dp" app:cardElevation="0dp"
+            android:layout_weight="1" app:cardCornerRadius="?attr/panelCorner" app:cardElevation="0dp"
             app:strokeWidth="1dp" app:strokeColor="?attr/colorOutlineVariant">
             <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
                 <androidx.fragment.app.FragmentContainerView android:id="@+id/map"
@@ -31,7 +31,7 @@
     <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:paddingBottom="4dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/recordGps" style="@style/ReceiverButton" />
         <LinearLayout android:id="@+id/statsContainer" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/telemetry_card"
+            android:layout_height="wrap_content" android:orientation="vertical" android:background="?attr/instrumentHero"
             android:paddingHorizontal="10dp" android:paddingTop="6dp" android:paddingBottom="2dp">
             <TextView android:id="@+id/recordingState" style="@style/CockpitLabel"
                 android:text="@string/recording_ready" android:textColor="?attr/colorPrimary" />
@@ -55,6 +55,7 @@
         <LinearLayout android:id="@+id/actionsContainer" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical">
             <com.google.android.material.button.MaterialButton android:id="@+id/btnStartFinish"
+            android:foreground="?attr/actionGuides"
                 style="@style/ReceiverAction" android:text="@string/start_recording"
                 android:textColor="?attr/colorOnPrimary" app:backgroundTint="?attr/colorPrimary" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">

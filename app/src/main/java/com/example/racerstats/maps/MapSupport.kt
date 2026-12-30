@@ -44,7 +44,7 @@ object MapSupport {
                 .setNegativeButton(R.string.close, null)
                 .setPositiveButton(R.string.maps_setup_docs) { _, _ ->
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(
-                        "https://github.com/shaojun366/RacerStats/blob/main/docs/maps-gps-integration.md"
+                        "https://github.com/shaojun366/red-arc/blob/main/docs/maps-gps-integration.md"
                     ))
                     try {
                         fragment.startActivity(intent)

@@ -2,7 +2,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="0dp" android:layout_height="@dimen/skin_card_height" android:layout_margin="6dp"
     android:layout_columnWeight="1" android:layout_gravity="fill_horizontal" android:clickable="true"
-    android:focusable="true" app:cardCornerRadius="12dp" app:cardElevation="0dp"
+    android:focusable="true" app:cardCornerRadius="?attr/mediumCorner" app:cardElevation="0dp"
     app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp" app:cardBackgroundColor="?attr/colorSurface">
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:gravity="center_vertical" android:paddingHorizontal="17dp" android:baselineAligned="false">
@@ -18,7 +18,7 @@
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp"
                 android:autoSizeMaxTextSize="23sp" android:textStyle="bold" android:textColor="@color/text" />
             <ImageView android:layout_width="40dp" android:layout_height="15dp"
-                android:src="@drawable/ic_livery" android:layout_marginTop="6dp"
+                android:src="?attr/instrumentMarks" android:layout_marginTop="6dp"
                 android:scaleType="fitStart" android:importantForAccessibility="no" />
         </LinearLayout>
         <com.example.racerstats.appearance.PalettePreview

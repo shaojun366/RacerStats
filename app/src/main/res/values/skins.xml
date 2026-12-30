@@ -12,8 +12,8 @@
     <string name="series_pulse" translatable="false">PULSE</string>
     <string name="skin_ice">冰川蓝</string>
     <string name="series_ice" translatable="false">GLACIER</string>
-    <string name="skin_night">夜赛黑金</string>
-    <string name="series_night" translatable="false">NIGHT</string>
+    <string name="skin_command">指挥中枢</string>
+    <string name="series_command" translatable="false">COMMAND</string>
 
     <style name="Theme.RedArc.Ember" parent="Base.Theme.RedArc">
         <item name="skinCode">@string/series_ember</item>
@@ -57,17 +57,36 @@
         <item name="colorOnSurfaceVariant">#A6BDCC</item>
     </style>
 
-    <style name="Theme.RedArc.Night" parent="Base.Theme.RedArc">
-        <item name="skinCode">@string/series_night</item>
-        <item name="skinTitle">@string/skin_night</item>
-        <item name="colorPrimary">#F6C05A</item>
-        <item name="colorSecondary">#F4E6B9</item>
-        <item name="colorTertiary">#FF9059</item>
-        <item name="android:colorBackground">#0A0B0D</item>
-        <item name="colorSurface">#181818</item>
-        <item name="colorSurfaceVariant">#3A301C</item>
-        <item name="colorOutlineVariant">#383630</item>
-        <item name="colorOutline">#847351</item>
-        <item name="colorOnSurfaceVariant">#BFB9AA</item>
+    <style name="Theme.RedArc.Command" parent="Base.Theme.RedArc">
+        <item name="sectorStyle">@style/CommandSector</item>
+        <item name="commandDisplay">true</item>
+        <item name="lapClockColor">?attr/colorPrimary</item>
+        <item name="instrumentPanel">@drawable/command_panel</item>
+        <item name="instrumentHero">@drawable/command_hero</item>
+        <item name="instrumentBanner">@drawable/command_banner</item>
+        <item name="instrumentMarks">@drawable/command_marks</item>
+        <item name="actionGuides">@drawable/command_guides</item>
+        <item name="navActiveColor">#5C201C</item>
+        <item name="instrumentControls">@style/ArcCut</item>
+        <item name="compactCorner">6dp</item>
+        <item name="mediumCorner">5dp</item>
+        <item name="panelCorner">4dp</item>
+        <item name="actionCorner">7dp</item>
+        <item name="mapCorner">2dp</item>
+        <item name="instrumentGood">?attr/colorPrimary</item>
+        <item name="instrumentBad">?attr/colorSecondary</item>
+        <item name="obdStatusMark">@null</item>
+        <item name="skinCode">@string/series_command</item>
+        <item name="skinTitle">@string/skin_command</item>
+        <item name="colorPrimary">#FFDD14</item>
+        <item name="colorOnPrimary">#090909</item>
+        <item name="colorSecondary">#FF493D</item>
+        <item name="colorTertiary">#FF372C</item>
+        <item name="android:colorBackground">#08090A</item>
+        <item name="colorSurface">#151719</item>
+        <item name="colorSurfaceVariant">#292C2F</item>
+        <item name="colorOutlineVariant">#46494C</item>
+        <item name="colorOutline">#7E8388</item>
+        <item name="colorOnSurfaceVariant">#C3C5C7</item>
     </style>
 </resources>

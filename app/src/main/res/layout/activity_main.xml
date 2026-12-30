@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical">
-    <LinearLayout android:id="@+id/brandBar" android:layout_width="match_parent"
+    <LinearLayout android:id="@+id/brandBar" android:background="?attr/instrumentBanner" android:layout_width="match_parent"
         android:layout_height="@dimen/brand_height" android:gravity="center_vertical"
         android:paddingStart="18dp" android:paddingEnd="8dp" android:orientation="horizontal">
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp"
@@ -17,7 +17,7 @@
         <TextView android:id="@+id/activeSeries" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="?attr/skinCode" android:fontFamily="sans-serif-medium" android:letterSpacing="0.14"
             android:textColor="?attr/colorPrimary" android:textSize="11sp" android:maxLines="1"
-            app:drawableEndCompat="@drawable/ic_livery" android:drawablePadding="9dp" />
+            app:drawableEndCompat="?attr/instrumentMarks" android:drawablePadding="9dp" />
         <View android:layout_width="1dp" android:layout_height="20dp" android:layout_marginStart="14dp"
             android:layout_marginEnd="4dp" android:background="?attr/colorOutlineVariant" />
         <ImageButton android:id="@+id/settings" android:layout_width="48dp" android:layout_height="48dp"

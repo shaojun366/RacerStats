@@ -12,6 +12,8 @@
     <string name="route_empty">录制后在这里显示 GPS 轨迹</string>
     <string name="route_legend">绿色 起点 · 红色 终点</string>
     <string name="route_shared_gate">绿色 起终点</string>
+    <string name="route_legend_command">黄色 起点 · 红色 终点</string>
+    <string name="route_shared_command">黄色 起终点</string>
     <string name="route_latest">白点 起点 · 圆环 最新点</string>
     <string name="route_first">白点 起点</string>
     <string name="route_accessibility">本地轨迹示意图，%d 个轨迹点，朝上为北</string>

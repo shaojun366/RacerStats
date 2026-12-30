@@ -1,15 +1,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
-    android:paddingHorizontal="@dimen/cockpit_inset" android:paddingVertical="6dp" android:background="@drawable/telemetry_card">
+    style="@style/InstrumentStack" android:layout_height="match_parent"
+    android:paddingHorizontal="@dimen/cockpit_inset" android:paddingVertical="6dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="20dp"
         android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <TextView style="?attr/sectorStyle" android:text="@string/sector_timing" />
         <TextView android:id="@+id/tvSessionState" style="@style/CockpitLabel" android:layout_width="0dp"
-            android:layout_weight="2" android:text="@string/session_ready" android:textColor="?attr/colorPrimary" />
+            android:layout_weight="1.35" android:text="@string/session_ready" android:textColor="?attr/colorPrimary" />
         <TextView android:id="@+id/tvLapCount" style="@style/CockpitLabel" android:layout_width="0dp"
             android:layout_weight="1" android:gravity="end|center_vertical" android:text="@string/lap_count_zero" />
     </LinearLayout>
-    <TextView android:id="@+id/tvLapTime" style="@style/CockpitNumber" android:layout_weight="1.34"
-        android:text="@string/lap_time_zero" android:textStyle="bold" android:autoSizeMaxTextSize="64sp" />
+    <com.example.racerstats.appearance.InstrumentReadout android:id="@+id/tvLapTime" style="@style/CockpitNumber" android:layout_weight="1.34"
+        android:text="@string/lap_time_zero" android:textStyle="bold" android:autoSizeMaxTextSize="64sp" android:textColor="?attr/lapClockColor" />
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" />
     <LinearLayout style="@style/CockpitRow" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="5dp">
         <LinearLayout style="@style/CockpitColumn" android:orientation="vertical" android:layout_marginEnd="5dp">

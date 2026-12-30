@@ -21,6 +21,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.racerstats.R
 import com.example.racerstats.SessionViewModel
 import com.example.racerstats.appearance.Skin
+import com.example.racerstats.appearance.installCommandGrid
 import com.example.racerstats.databinding.DialogReceiverBinding
 import com.example.racerstats.obd.Dashboard
 import com.example.racerstats.obd.ObdViewModel
@@ -89,6 +90,7 @@ class ReceiverDialog : DialogFragment(R.layout.dialog_receiver) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = DialogReceiverBinding.bind(view)
+        view.installCommandGrid()
         val location = session.location
         ui.receiverBar.setNavigationOnClickListener { dismiss() }
         ui.fallback.isChecked = location.allowFallback

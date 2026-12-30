@@ -12,6 +12,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.example.racerstats.appearance.Skin
+import com.example.racerstats.appearance.installCommandGrid
 import com.example.racerstats.appearance.openAppearance
 import com.example.racerstats.obd.ObdFragment
 import com.example.racerstats.obd.ObdViewModel
@@ -32,6 +33,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         findViewById<View>(R.id.settings).setOnClickListener { openAppearance() }
         val pager = findViewById<ViewPager2>(R.id.viewPager)
+        pager.installCommandGrid()
         val navigation = findViewById<NavigationBarView>(R.id.bottomNav)
         val brand = findViewById<View>(R.id.brandBar)
         pager.adapter = PagerAdapter(this)

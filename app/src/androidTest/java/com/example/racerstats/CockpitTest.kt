@@ -3,6 +3,8 @@ package com.example.racerstats
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.SystemClock
+import android.widget.TextView
+import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -55,6 +57,35 @@ class CockpitTest {
     }
 
     private fun visible(vararg ids: Int) = ids.forEach { onView(withId(it)).check(matches(isCompletelyDisplayed())) }
+
+    @Test fun commandHeadersKeepStatusAndLapCountReadable() {
+        val prefs = InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("appearance", 0)
+        val previous = prefs.getString("skin", null)
+        try {
+            prefs.edit { putString("skin", "command") }
+            landscape { scenario ->
+                fun fits(vararg ids: Int) {
+                    visible(*ids)
+                    scenario.onActivity { activity ->
+                        for (id in ids) {
+                            val label = activity.findViewById<TextView>(id)
+                            val width = label.width - label.compoundPaddingLeft - label.compoundPaddingRight
+                            val text = label.text.toString()
+                            assertTrue("Clipped label $text in $width px", label.paint.measureText(text) <= width + 1)
+                        }
+                    }
+                }
+                fits(R.id.tvSessionState, R.id.tvLapCount)
+                onView(withId(R.id.nav_obd)).perform(click())
+                onView(withId(R.id.obdDemo)).perform(click())
+                fits(R.id.obdStatus, R.id.resetPeaks)
+                scenario.rotate(landscape = false)
+                fits(R.id.obdStatus, R.id.resetPeaks)
+            }
+        } finally {
+            prefs.edit { putString("skin", previous) }
+        }
+    }
 
     @Test fun fallbackIsSelectableSavedAcrossRecreationAndDoesNotSilentlyStartGps() = landscape { scenario ->
         val prefs = InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("gps_receiver", 0)

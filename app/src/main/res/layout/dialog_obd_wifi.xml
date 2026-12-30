@@ -19,5 +19,5 @@
     </com.google.android.material.textfield.TextInputLayout>
     <TextView android:id="@+id/obdAddressError" style="@style/ObdCaption"
         android:visibility="gone" android:text="@string/obd_invalid_address"
-        android:textColor="@color/bad" android:accessibilityLiveRegion="polite" />
+        android:textColor="?attr/instrumentBad" android:accessibilityLiveRegion="polite" />
 </LinearLayout>

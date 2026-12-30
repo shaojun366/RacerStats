@@ -10,7 +10,7 @@ internal enum class Skin(private val key: String, @StyleRes val theme: Int) {
     EMBER("ember", R.style.Theme_RedArc_Ember),
     PULSE("pulse", R.style.Theme_RedArc_Pulse),
     ICE("ice", R.style.Theme_RedArc_Ice),
-    NIGHT("night", R.style.Theme_RedArc_Night);
+    COMMAND("command", R.style.Theme_RedArc_Command);
 
     fun save(context: Context) = preferences(context).edit { putString(SKIN, key) }
 
@@ -20,11 +20,11 @@ internal enum class Skin(private val key: String, @StyleRes val theme: Int) {
 
         fun current(context: Context): Skin {
             val saved = preferences(context).getString(SKIN, null)
-            // Read 1.1 palette choices without exposing retired names in the interface.
+            // Keep retired IDs readable without exposing old choices in the picker.
             return when (saved) {
                 "unit01" -> PULSE
                 "zero" -> ICE
-                "gt" -> NIGHT
+                "gt", "night" -> COMMAND
                 else -> entries.firstOrNull { it.key == saved } ?: EMBER
             }
         }

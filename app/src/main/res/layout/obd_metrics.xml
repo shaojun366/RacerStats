@@ -2,9 +2,8 @@
     android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <include android:id="@+id/obdThrottle" layout="@layout/item_obd_band" />
     <include android:id="@+id/obdLoad" layout="@layout/item_obd_band" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:layout_marginTop="@dimen/obd_table_gap"
-        android:padding="1dp" android:background="@drawable/telemetry_card">
+    <LinearLayout style="@style/InstrumentStack" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/obd_table_gap" android:padding="1dp">
         <LinearLayout style="@style/ObdMetricRow">
             <include android:id="@+id/obdBoost" layout="@layout/item_obd_metric" />
             <View android:layout_width="1dp" android:layout_height="match_parent"

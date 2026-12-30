@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/command_panel" />
+    <item android:width="3dp" android:height="40dp" android:gravity="top|start">
+        <shape><solid android:color="?attr/colorPrimary" /></shape>
+    </item>
+    <item android:width="58dp" android:height="4dp" android:gravity="top|end"
+        android:drawable="@drawable/command_stripe" />
+    <item android:width="34dp" android:height="3dp" android:gravity="bottom|end">
+        <shape><solid android:color="?attr/colorSecondary" /></shape>
+    </item>
+</layer-list>

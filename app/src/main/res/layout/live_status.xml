@@ -10,7 +10,7 @@
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp"
         android:autoSizeStepGranularity="1sp"
         android:textColor="@color/text" app:iconTint="?attr/colorPrimary" app:strokeColor="?attr/colorOutlineVariant"
-        app:icon="@drawable/ic_track" app:cornerRadius="14dp" />
+        app:icon="@drawable/ic_track" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/panelCorner" />
     <com.google.android.material.button.MaterialButton android:id="@+id/tvGpsStatus" style="@style/ReceiverButton" />
     <include android:id="@+id/quality" layout="@layout/gps_readouts" />
     <TextView android:id="@+id/obdSummary" style="@style/ReceiverReadout"

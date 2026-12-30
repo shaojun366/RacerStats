@@ -16,12 +16,30 @@ class PalettePreview(context: Context, attrs: AttributeSet?) : View(context, att
     private val digits = Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC)
     private val labels = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val display = if (context.commandDisplay) SegmentDisplay(context) else null
 
     override fun onDraw(canvas: Canvas) {
         val scale = minOf(width / 160f, height / 76f)
         canvas.save()
         canvas.translate((width - 160 * scale) / 2, (height - 76 * scale) / 2)
         canvas.scale(scale, scale)
+        if (display != null) {
+            display.draw(canvas, "6420", 112f, 46f, primary)
+            paint.typeface = labels
+            paint.textSize = 13f
+            paint.color = secondary
+            canvas.drawText("RPM", 119f, 43f, paint)
+            for (i in 0..19) {
+                paint.color = when {
+                    i < 12 -> primary
+                    i < 15 -> secondary
+                    else -> idle
+                }
+                canvas.drawRect(i * 8f, 55f, i * 8f + 6f, 71f, paint)
+            }
+            canvas.restore()
+            return
+        }
         paint.strokeWidth = 5.6f
         for (i in 0 until 20) {
             paint.color = when {

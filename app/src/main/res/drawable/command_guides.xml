@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="center_vertical|start" android:width="19dp" android:height="16dp"
+        android:left="8dp" android:drawable="@drawable/command_slashes" />
+    <item android:gravity="center_vertical|end" android:width="19dp" android:height="16dp"
+        android:right="8dp" android:drawable="@drawable/command_slashes" />
+</layer-list>

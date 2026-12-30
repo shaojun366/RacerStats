@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="sector_width">82dp</dimen>
+    <string name="sector_timing" translatable="false">@string/sector_timing_full</string>
+    <string name="sector_track" translatable="false">@string/sector_track_full</string>
+    <string name="sector_log" translatable="false">@string/sector_log_full</string>
+    <string name="sector_engine" translatable="false">@string/sector_engine_full</string>
+</resources>

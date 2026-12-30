@@ -5,7 +5,8 @@
         <item name="android:textSize">11sp</item>
     </style>
     <style name="RailIndicator" parent="Widget.Material3.NavigationRailView.ActiveIndicator">
-        <item name="android:color">?attr/colorSurfaceVariant</item>
+        <item name="shapeAppearance">?attr/instrumentControls</item>
+        <item name="android:color">?attr/navActiveColor</item>
         <item name="android:height">25dp</item>
     </style>
     <dimen name="obd_digits_height">52dp</dimen>

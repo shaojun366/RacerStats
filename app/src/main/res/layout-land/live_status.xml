@@ -8,7 +8,7 @@
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp"
         android:autoSizeStepGranularity="1sp" android:paddingHorizontal="8dp"
         android:textColor="@color/text" app:iconTint="?attr/colorPrimary" app:strokeColor="?attr/colorOutlineVariant"
-        app:icon="@drawable/ic_track" app:cornerRadius="12dp" />
+        app:icon="@drawable/ic_track" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/mediumCorner" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:orientation="vertical" android:gravity="center_vertical">
         <com.google.android.material.button.MaterialButton android:id="@+id/tvGpsStatus" style="@style/ReceiverButton" />

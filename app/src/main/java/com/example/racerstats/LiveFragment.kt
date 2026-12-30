@@ -11,6 +11,8 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.racerstats.appearance.skinBad
+import com.example.racerstats.appearance.skinGood
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.databinding.FragmentLiveBinding
 import com.example.racerstats.location.openReceiver
@@ -147,8 +149,8 @@ class LiveFragment : Fragment(R.layout.fragment_live) {
         ui.metrics.tvPredicted.showText(comparison?.second?.takeIf { it > 0 }?.let(::formatLapTime) ?: "--:--.---")
         val resolvedColor = when {
             comparison == null -> requireContext().skinMuted
-            comparison.first > 0 -> requireContext().getColor(R.color.bad)
-            else -> requireContext().getColor(R.color.good)
+            comparison.first > 0 -> requireContext().skinBad
+            else -> requireContext().skinGood
         }
         if (ui.metrics.tvDelta.currentTextColor != resolvedColor) ui.metrics.tvDelta.setTextColor(resolvedColor)
         if ((ui.metrics.deltaIndicator.background as? ColorDrawable)?.color != resolvedColor)

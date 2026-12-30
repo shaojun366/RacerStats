@@ -2,6 +2,26 @@
 
 这些图片来自赤弧在 Android 模拟器中的实际运行，展示深色界面与完整操作入口。赛道、位置和圈速来自合成测试数据，不代表真实驾驶成绩或手机定位精度。
 
+## 1.4.0 指挥中枢
+
+<img src="screenshots/command-landscape.png" alt="指挥中枢横屏演示，七段车速与转速、峰值线和八项发动机参数同时可见" width="800">
+
+<img src="screenshots/command-settings.png" alt="横屏的四种皮肤预览，指挥中枢使用七段数字和直条式转速表" width="800">
+
+<img src="screenshots/command-live.png" alt="手动计时第二圈的圈差和预计时间，右边同时显示 Dragy Pro 定位和 OBD 数据" width="800">
+
+<img src="screenshots/command-connected.png" alt="连接两台虚拟蓝牙外设，左边显示定位、车速和转速，右边是发动机参数" width="800">
+
+两台模拟器分别扮演外置定位接收器和车况适配器。特意给两路设置不同的速度，方便核对数据来源。实时页左侧使用 GPS 的 90 km/h，右侧为 OBD 的 82 km/h，车况页显示 OBD 速度。
+
+| 手动计时 | 车况演示 | 圈速回顾 |
+| --- | --- | --- |
+| <img src="screenshots/command-timer.png" alt="指挥中枢计时器和定位选择" width="252"> | <img src="screenshots/command-portrait.png" alt="车速、转速和传感器列表" width="252"> | <img src="screenshots/command-history.png" alt="由旧版升级后保留的手动计时记录" width="252"> |
+
+<img src="screenshots/command-map.png" alt="分段轨迹示意，黄色起点和红色终点之间保留了定位中断带来的空隙" width="800">
+
+本地轨迹用浅灰色绘制。黄色线标记起点或共用起终点，红色线标记独立终点。图中有五段合成轨迹，断点处不连线。查看[安装包与测试范围](verification-1.4.0.md)。
+
 ## 1.3.1 横屏与双连接
 
 <img src="screenshots/dragy-live.png" alt="横屏同时显示 Dragy Pro 定位和车况读数" width="780">
@@ -33,7 +53,7 @@
 | --- | --- | --- |
 | <img src="screenshots/obd-portrait.png" alt="车速、转速、节气门与发动机负荷" width="260"> | <img src="screenshots/obd-connect.png" alt="常见蓝牙名称、配对码与连接方式" width="260"> | <img src="screenshots/skins.png" alt="四套配色的转速表预览" width="260"> |
 
-在设置中可以切换熔岩红、脉冲紫、冰川蓝和夜赛黑金。横屏设置入口在左下角，竖屏在右上角。配色同步到四个页面，切换时保留当前页面与车况连接。
+在设置中可以切换熔岩红、脉冲紫、冰川蓝和指挥中枢。横屏设置入口在左下角，竖屏在右上角。配色同步到四个页面，切换时保留当前页面与车况连接。
 
 <img src="screenshots/obd-landscape.png" alt="车况横屏演示，左侧主仪表，右侧发动机参数" width="800">
 

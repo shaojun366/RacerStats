@@ -25,7 +25,8 @@
         <item name="android:autoSizeMinTextSize">10sp</item>
         <item name="android:autoSizeMaxTextSize">14sp</item>
         <item name="android:paddingHorizontal">8dp</item>
-        <item name="cornerRadius">12dp</item>
+        <item name="shapeAppearance">?attr/instrumentControls</item>
+        <item name="cornerRadius">?attr/mediumCorner</item>
     </style>
     <style name="ReceiverPanel">
         <item name="android:layout_height">wrap_content</item>

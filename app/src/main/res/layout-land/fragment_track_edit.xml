@@ -34,10 +34,10 @@
     </LinearLayout>
     <LinearLayout style="@style/CockpitColumn" android:orientation="vertical"
         android:layout_marginStart="8dp" android:layout_marginVertical="6dp" android:padding="8dp"
-        android:background="@drawable/telemetry_card">
+        android:background="?attr/instrumentPanel">
         <TextView android:id="@+id/tvStartLine" style="@style/CockpitLabel" android:layout_height="28dp"
             android:autoSizeMaxTextSize="17sp" android:text="@string/editor_start_title"
-            android:textStyle="bold" android:textColor="@color/good" />
+            android:textStyle="bold" android:textColor="?attr/instrumentGood" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <androidx.fragment.app.FragmentContainerView android:id="@+id/mapStartLine"
                 android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -51,10 +51,10 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/finishSection" android:visibility="gone" style="@style/CockpitColumn" android:orientation="vertical"
         android:layout_marginStart="8dp" android:layout_marginVertical="6dp" android:padding="8dp"
-        android:background="@drawable/telemetry_card">
+        android:background="?attr/instrumentPanel">
         <TextView android:id="@+id/tvFinishLine" style="@style/CockpitLabel" android:layout_height="28dp"
             android:autoSizeMaxTextSize="17sp" android:text="@string/editor_finish_title"
-            android:textStyle="bold" android:textColor="@color/bad" />
+            android:textStyle="bold" android:textColor="?attr/instrumentBad" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <androidx.fragment.app.FragmentContainerView android:id="@+id/mapFinishLine"
                 android:layout_width="match_parent" android:layout_height="match_parent" />

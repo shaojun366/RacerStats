@@ -1,4 +1,13 @@
-# 赤弧 RED ARC 1.3.1
+# RED ARC 1.4.0
+
+[下载 Android 测试包](https://github.com/shaojun366/red-arc/raw/refs/heads/android-beta/downloads/RedArc-1.4.0.apk) · [查看界面](docs/preview.md) · [验证范围](docs/verification-1.4.0.md)
+
+- 「设置 → 界面皮肤」新增指挥中枢，取代旧黑金。原来选择黑金的设备会自动使用新皮肤。保留熔岩红、脉冲紫、冰川蓝。
+- 计时、车速和转速使用七段数码显示。分区编号、直角仪表框、斜纹和切角按键贯穿实时、赛道、回顾与车况。窄横屏仅保留编号，为圈数和连接状态留出空间。
+- 指挥中枢的本地轨迹用浅灰表示路线，黄色表示起点，红色表示独立终点。圈速回顾用黄色标出本次最佳。
+- 桌面名称改为 RED ARC，仓库迁至 [shaojun366/red-arc](https://github.com/shaojun366/red-arc)。Android 应用 ID 仍为 `com.example.racerstats`，版本代码 6，最低 Android 8.0。使用同一证书可直接覆盖安装。
+
+## 赤弧 RED ARC 1.3.1
 
 本地测试版 · Android 8.0 及以上 · 包名 `com.example.racerstats`
 
@@ -12,7 +21,7 @@
 
 ---
 
-# RacerStats v1.0.1 Release Notes
+# 早期版本 1.0.1
 
 ## 🎉 新版本发布 - 赛道构建功能初步实现
 
@@ -81,9 +90,9 @@
 - **存储空间**: 建议保留至少 50MB 可用空间
 
 ### 🔗 **相关链接**
-- **GitHub 仓库**: https://github.com/shaojun366/RacerStats
-- **问题反馈**: https://github.com/shaojun366/RacerStats/issues
-- **开发文档**: [docs/开发日志.md](https://github.com/shaojun366/RacerStats/blob/main/docs/开发日志.md)
+- [GitHub 仓库](https://github.com/shaojun366/red-arc)
+- [问题反馈](https://github.com/shaojun366/red-arc/issues)
+- [项目预览](docs/preview.md)
 
 ### 🚀 **下个版本预告**
 - [ ] Release APK 构建和签名

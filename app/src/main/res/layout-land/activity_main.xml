@@ -4,12 +4,13 @@
     android:orientation="horizontal" android:baselineAligned="false">
     <LinearLayout android:layout_width="68dp" android:layout_height="match_parent"
         android:orientation="vertical" android:gravity="center_horizontal">
-        <LinearLayout android:id="@+id/brandBar" android:orientation="vertical" android:gravity="center"
+        <LinearLayout android:id="@+id/brandBar" android:background="?attr/instrumentBanner" android:orientation="vertical" android:gravity="center"
             android:layout_width="match_parent" android:layout_height="@dimen/rail_brand">
-            <ImageView android:layout_width="32dp" android:layout_height="24dp"
+            <ImageView android:layout_width="32dp" android:layout_height="@dimen/rail_emblem"
                 android:src="@drawable/ic_brand" android:contentDescription="@string/brand_caption"
                 app:tint="?attr/colorPrimary" />
             <TextView android:id="@+id/activeSeries" android:layout_width="match_parent" android:layout_height="14dp"
+                android:paddingHorizontal="6dp" android:layout_marginBottom="5dp"
                 android:gravity="center" android:text="?attr/skinCode" android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.15" android:textColor="?attr/colorPrimary" android:maxLines="1"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="10sp" />

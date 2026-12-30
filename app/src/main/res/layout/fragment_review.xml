@@ -2,17 +2,21 @@
     android:layout_width="match_parent" android:layout_height="match_parent" style="@style/LibraryPage" android:baselineAligned="false" android:paddingHorizontal="20dp" android:paddingVertical="@dimen/page_vertical_inset">
     <androidx.core.widget.NestedScrollView style="@style/LibrarySummary">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/review_title"
-                android:textColor="@color/text" android:textStyle="bold" android:textSize="28sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
+                <TextView style="?attr/sectorStyle" android:text="@string/sector_log" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/review_title"
+                    android:textColor="@color/text" android:textStyle="bold" android:textSize="28sp" />
+            </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/review_subtitle"
                 android:layout_marginTop="6dp" android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant" />
             <com.google.android.material.button.MaterialButton xmlns:app="http://schemas.android.com/apk/res-auto"
                 android:id="@+id/btnFilterTrack" style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
                 android:paddingHorizontal="10dp" android:paddingVertical="8dp" android:layout_marginTop="12dp"
-                android:text="@string/filter_all_tracks" android:maxLines="2" android:ellipsize="end" app:cornerRadius="14dp" />
+                android:text="@string/filter_all_tracks" android:maxLines="2" android:ellipsize="end" app:shapeAppearance="?attr/instrumentControls" app:cornerRadius="?attr/panelCorner" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false"
-                android:background="@drawable/telemetry_card" android:padding="@dimen/summary_inset" android:layout_marginTop="@dimen/summary_gap">
+                android:background="?attr/instrumentHero" android:padding="@dimen/summary_inset" android:layout_marginTop="@dimen/summary_gap">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView style="@style/TelemetryLabel" android:text="@string/total_laps_label" />
                     <TextView android:id="@+id/tvTotalLaps" style="@style/TelemetryValue" android:text="@string/zero" />

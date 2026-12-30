@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils.blendARGB
+import com.example.racerstats.appearance.commandDisplay
 import com.example.racerstats.appearance.skinLine
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.appearance.skinPrimary
@@ -18,10 +19,12 @@ import kotlin.math.roundToInt
 /** Thousands of RPM. The final bands are a display scale, never an engine redline. */
 class TachometerView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val density = resources.displayMetrics.density
+    private val command = context.commandDisplay
     private val primary = context.skinPrimary
     private val secondary = context.skinSecondary
     private val warning = context.skinWarning
     private val idle = blendARGB(context.skinSurface, context.skinMuted, 0.22f)
+    private val upperIdle = blendARGB(idle, warning, 0.28f)
     private val muted = context.skinMuted
     private val line = context.skinLine
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -58,7 +61,7 @@ class TachometerView(context: Context, attrs: AttributeSet?) : View(context, att
             if (i == scale || (i % skip == 0 && i <= scale - skip)) {
                 canvas.drawText(i.toString(), x, 12f, paint)
             }
-            paint.color = line
+            paint.color = if (command && i >= scale - 1) warning else line
             canvas.drawLine(x, 16f, x, 21f, paint)
         }
         paint.strokeWidth = (pitch * 0.73f).coerceAtLeast(1f)
@@ -69,8 +72,18 @@ class TachometerView(context: Context, attrs: AttributeSet?) : View(context, att
                 i >= SEGMENTS * (scale - 2) / scale -> secondary
                 else -> primary
             }
-            val x = 5.5f + pitch * (i + 0.5f)
-            canvas.drawLine(x, 49f, x + 7f, 33f - 10f * i / SEGMENTS, paint)
+            if (command) {
+                val x = 9f + pitch * i
+                if (i >= lit && i >= SEGMENTS * (scale - 1) / scale) {
+                    paint.color = upperIdle
+                }
+                canvas.drawRect(x + 0.6f, 24f, x + pitch - 0.6f, 49f, paint)
+                paint.color = line
+                canvas.drawRect(x + 0.6f, 36f, x + pitch - 0.6f, 37f, paint)
+            } else {
+                val x = 5.5f + pitch * (i + 0.5f)
+                canvas.drawLine(x, 49f, x + 7f, 33f - 10f * i / SEGMENTS, paint)
+            }
         }
         // A narrow marker stays at the session maximum as instantaneous revs fall.
         if (marker > 0f) {

@@ -8,6 +8,9 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.racerstats.R
+import com.example.racerstats.appearance.commandDisplay
+import com.example.racerstats.appearance.skinBad
+import com.example.racerstats.appearance.skinGood
 import com.example.racerstats.appearance.skinLine
 import com.example.racerstats.appearance.skinMuted
 import com.example.racerstats.appearance.skinSecondary
@@ -27,6 +30,7 @@ class TrackRouteView @JvmOverloads constructor(
     private var start: Pair<GpsPoint, GpsPoint>? = null
     private var finish: Pair<GpsPoint, GpsPoint>? = null
     private val density = resources.displayMetrics.density
+    private val command = context.commandDisplay
     private var markLastPoint = false
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES }
@@ -99,18 +103,18 @@ class TrackRouteView @JvmOverloads constructor(
         pen.style = Paint.Style.STROKE
         pen.strokeJoin = Paint.Join.ROUND
         pen.strokeCap = Paint.Cap.ROUND
-        // Keep the trace distinct from the green start gate and red finish gate.
-        pen.color = context.skinSecondary
+        // Command reserves red for the finish gate, even on very short segments.
+        pen.color = if (command) context.skinMuted else context.skinSecondary
         pen.strokeWidth = 4 * density
         canvas.drawPath(route, pen)
         fun gate(line: Pair<GpsPoint, GpsPoint>?, color: Int) {
             line ?: return
-            pen.color = ContextCompat.getColor(context, color)
+            pen.color = color
             pen.strokeWidth = 5 * density
             canvas.drawLine(px(line.first), py(line.first), px(line.second), py(line.second), pen)
         }
-        gate(start, R.color.good)
-        if (finish != start) gate(finish, R.color.bad)
+        gate(start, context.skinGood)
+        if (finish != start) gate(finish, context.skinBad)
         points.firstOrNull()?.takeIf { start == null }?.let {
             pen.style = Paint.Style.FILL
             pen.color = ContextCompat.getColor(context, R.color.text)
@@ -128,7 +132,9 @@ class TrackRouteView @JvmOverloads constructor(
         val legend = when {
             start == null && markLastPoint -> R.string.route_latest
             start == null -> R.string.route_first
-            finish == null || finish == start -> R.string.route_shared_gate
+            finish == null || finish == start ->
+                if (command) R.string.route_shared_command else R.string.route_shared_gate
+            command -> R.string.route_legend_command
             else -> R.string.route_legend
         }
         drawLegend(canvas, context.getString(legend), scale)

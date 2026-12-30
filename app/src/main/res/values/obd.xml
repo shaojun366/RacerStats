@@ -124,6 +124,7 @@
         <item name="android:paddingHorizontal">8dp</item>
         <item name="android:insetTop">2dp</item>
         <item name="android:insetBottom">2dp</item>
-        <item name="cornerRadius">6dp</item>
+        <item name="shapeAppearance">?attr/instrumentControls</item>
+        <item name="cornerRadius">?attr/compactCorner</item>
     </style>
 </resources>
