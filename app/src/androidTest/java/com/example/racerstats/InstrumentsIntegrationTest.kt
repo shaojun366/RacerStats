@@ -54,6 +54,7 @@ class InstrumentsIntegrationTest {
             "ATZ" -> "ELM327"
             "ATE0", "ATL0", "ATH0", "ATSP0" -> "OK"
             "ATRV" -> "13.7V"
+            "0902" -> "NO DATA"
             else -> reply(command)
         }
     }

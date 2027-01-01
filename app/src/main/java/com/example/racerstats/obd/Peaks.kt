@@ -10,7 +10,8 @@ internal data class Peaks(
     val manifoldKpa: Double? = null
 ) {
     // Grow the scale for high-revving engines, and keep it steady when the driver lifts.
-    val scaleThousands get() = maxOf(9, ceil((rpm ?: 0.0) / 1000.0).toInt())
+    val scaleThousands get() = scaleAtLeast(9)
+    fun scaleAtLeast(minimum: Int) = maxOf(minimum, ceil((rpm ?: 0.0) / 1000.0).toInt())
 
     fun include(readings: Readings) = Peaks(
         maximum(rpm, readings.values[Pid.RPM]),

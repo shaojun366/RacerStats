@@ -1,0 +1,89 @@
+<resources>
+    <string name="run_title">工时与电压</string>
+    <string name="run_info">记录说明</string>
+    <string name="run_pick">切换车辆记录</string>
+    <string name="run_current">本次运行</string>
+    <string name="run_last">上次运行</string>
+    <string name="run_duration">发动机运行时长</string>
+    <string name="run_active">计时中</string>
+    <string name="run_stopped">零转速</string>
+    <string name="run_starting">低转速 · 暂停</string>
+    <string name="run_no_rpm">无转速信号</string>
+    <string name="run_empty">暂无记录</string>
+    <string name="run_anon">未绑定</string>
+    <string name="run_generic">通用仪表</string>
+    <string name="run_car_choice">%1$s ▾</string>
+    <string name="run_car_live">%1$s · 本次连接</string>
+    <string name="run_car_log">%1$s · %2$s</string>
+    <string name="run_local">本机累计</string>
+    <string name="run_ecu">ECU 累计 · 连接时</string>
+    <string name="run_now_volts">实时电压</string>
+    <string name="run_last_volts">末次电压</string>
+    <string name="run_zero_title">最近零转速电压</string>
+    <string name="run_ecu_source">ECU</string>
+    <string name="run_adapter_source">适配器</string>
+    <string name="run_stamp">%1$s · %2$s</string>
+    <string name="run_no_zero">未采到零转速电压</string>
+    <string name="run_details">运行时长　%1$s\nECU 累计　%2$s\n\n末次电压　%3$s\n%4$s\n\n零转速电压　%5$s\n%6$s</string>
+    <string name="run_item">%1$s　%2$s　%3$s</string>
+    <string name="run_compare">同车同源 · 较上次零转速 %1$s V</string>
+    <string name="run_reference">零转速含自动启停，仅供对照。</string>
+    <string name="run_recent">连接记录</string>
+    <string name="run_more">全部 %1$d 次 ›</string>
+    <string name="run_time">连接时间</string>
+    <string name="run_length">运行时长</string>
+    <string name="run_zero_column">零转速电压</string>
+    <string name="run_none">连接 ELM327 后自动记录。演示数据不会保存。</string>
+    <string name="run_unbound_hint">未绑定的记录逐次保存。开启自动匹配并保存到本车后，可跨次累计工时。</string>
+    <string name="run_hint">仅计连接时的工时。久停建议拔下适配器。</string>
+    <string name="run_description">本机工时只统计连接期间连续两次转速都达到 400 rpm，且间隔不超过 3 秒的时间。零转速、缺数和断线不计时。每组保留最近 12 次明细。\n\n开启自动匹配并保存到本车后，工时按车累计。ECU 累计取自连接时的 01 7F，车辆不支持时显示横线，两项不相加。\n\n电压来自控制模块或适配器。零转速可能包括启停、通电未启动和刚熄火。磷酸铁锂电瓶请参考原车提示，无法凭这些读数估算电量。\n\n断开后只能查看历史。应用无法切断 OBD 供电。长时间停放建议拔下适配器。</string>
+    <dimen name="run_pad">12dp</dimen>
+    <dimen name="run_caption">23dp</dimen>
+    <dimen name="run_clock">62dp</dimen>
+    <dimen name="run_secondary">31dp</dimen>
+    <dimen name="run_voltage">38dp</dimen>
+    <dimen name="run_row">48dp</dimen>
+    <style name="RunStrip">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="RunCard" parent="InstrumentStack">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">@dimen/run_pad</item>
+    </style>
+    <style name="RunSmall" parent="ReceiverReadout">
+        <item name="android:layout_height">@dimen/run_caption</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
+    </style>
+    <style name="RunCell" parent="RunSmall">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="RunValue" parent="ObdNumber">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">@dimen/run_secondary</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="RunVolt" parent="RunValue">
+        <item name="android:layout_height">@dimen/run_voltage</item>
+        <item name="android:autoSizeMaxTextSize">31sp</item>
+    </style>
+    <style name="RunLink" parent="RunSmall">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_width">104dp</item>
+        <item name="android:gravity">center_vertical|end</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

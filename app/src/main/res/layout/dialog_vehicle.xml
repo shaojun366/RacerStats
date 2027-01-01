@@ -1,0 +1,78 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/vehicleBar"
+        style="@style/VehicleToolbar" android:layout_height="50dp" app:title="@string/vehicle_title"
+        app:contentInsetStartWithNavigation="0dp"
+        app:titleTextColor="@color/text" app:navigationIcon="@drawable/ic_track_back"
+        app:navigationContentDescription="@string/vehicle_back">
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/vehicleAuto"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical" android:layout_marginEnd="12dp"
+            android:text="@string/vehicle_auto" android:textSize="14sp" android:textColor="@color/text"
+            android:switchPadding="8dp" android:saveEnabled="false" />
+    </com.google.android.material.appbar.MaterialToolbar>
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_below="@id/vehicleBar" android:background="?attr/colorOutlineVariant" />
+    <ScrollView style="@style/VehicleBody" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_below="@id/vehicleBar" android:fillViewport="true">
+        <LinearLayout style="@style/LibraryPage" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp" android:baselineAligned="false">
+            <LinearLayout style="@style/ReceiverPanel">
+                <TextView android:id="@+id/vehicleStatus" style="@style/ObdCaption"
+                    android:layout_width="match_parent" android:paddingVertical="5dp"
+                    android:accessibilityLiveRegion="polite" android:textSize="13sp" />
+                <RadioGroup android:id="@+id/enginePicker" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:background="?attr/instrumentPanel" android:padding="3dp">
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/engineGeneric" style="@style/VehicleChoice" android:text="@string/vehicle_generic" />
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/engineGhibli" style="@style/VehicleChoice" android:text="@string/vehicle_choice_ghibli" />
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/engineCarrera1" style="@style/VehicleChoice" android:text="@string/vehicle_choice_first" />
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/engineCarrera2" style="@style/VehicleChoice" android:text="@string/vehicle_choice_second" />
+                </RadioGroup>
+            </LinearLayout>
+            <LinearLayout style="@style/ReceiverPanel">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="?attr/instrumentPanel"
+                    android:paddingHorizontal="12dp" android:paddingVertical="8dp">
+                    <TextView style="@style/ObdCaption" android:text="@string/vehicle_ref" android:textStyle="bold" />
+                    <com.example.racerstats.obd.TachometerView android:id="@+id/profileTach"
+                        android:layout_width="match_parent" android:layout_height="55dp"
+                        android:layout_marginVertical="3dp" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/vehicleNoRef" style="@style/ObdCaption"
+                        android:layout_width="match_parent" android:text="@string/vehicle_no_ref" />
+                    <TextView android:id="@+id/vehicleTorque" style="@style/VehicleReference"
+                        android:textColor="?attr/colorPrimary" />
+                    <TextView android:id="@+id/vehiclePower" style="@style/VehicleReference" />
+                    <TextView android:id="@+id/vehicleMax" style="@style/VehicleReference" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:labelFor="@id/vehicleMark" android:text="@string/vehicle_mark"
+                        android:textColor="@color/text" android:textSize="14sp" android:maxLines="1"
+                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp" />
+                    <EditText android:id="@+id/vehicleMark" android:layout_width="94dp" android:layout_height="48dp"
+                        android:inputType="number" android:importantForAutofill="no" android:imeOptions="actionDone"
+                        android:gravity="end|center_vertical"
+                        android:textColor="?attr/colorPrimary" android:textSize="17sp" android:maxLines="1" />
+                    <TextView style="@style/ObdCaption" android:text="@string/obd_rpm_unit" android:layout_marginStart="5dp" />
+                </LinearLayout>
+                <TextView android:id="@+id/vehicleCaution" style="@style/ObdCaption" android:layout_width="match_parent"
+                    android:text="@string/vehicle_caution" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:id="@+id/vehicleActions" style="@style/VehicleActions" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton android:id="@+id/forgetVehicles"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:text="@string/vehicle_forget"
+            android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginEnd="8dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/applyVehicle"
+            style="@style/VehicleApply" />
+    </LinearLayout>
+</RelativeLayout>

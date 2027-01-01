@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="vehicle_profiles.xml" />
         <exclude domain="sharedpref" path="gps_receiver.xml" />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="sharedpref" path="vehicle_profiles.xml" />
         <exclude domain="sharedpref" path="gps_receiver.xml" />
     </device-transfer>
 </data-extraction-rules>

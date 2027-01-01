@@ -1,0 +1,8 @@
+<resources>
+    <dimen name="run_pad">6dp</dimen>
+    <dimen name="run_caption">18dp</dimen>
+    <dimen name="run_clock">44dp</dimen>
+    <dimen name="run_secondary">23dp</dimen>
+    <dimen name="run_voltage">30dp</dimen>
+    <dimen name="run_row">34dp</dimen>
+</resources>

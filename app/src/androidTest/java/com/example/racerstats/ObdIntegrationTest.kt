@@ -159,6 +159,7 @@ class ObdIntegrationTest {
                 "010B" -> "41 0B A2"
                 "0111" -> "41 11 66"
                 "ATRV" -> "12.7V"
+                "0902" -> "NO DATA"
                 else -> error("Unsupported request $command")
             }
         }

@@ -1,0 +1,94 @@
+<resources>
+    <string name="vehicle_title">车辆档案</string>
+    <string name="vehicle_sector" translatable="false">04</string>
+    <dimen name="vehicle_sector_width">40dp</dimen>
+    <string name="vehicle_back">返回车况</string>
+    <string name="vehicle_open">打开车辆档案，查看转速条参考值</string>
+    <string name="vehicle_band_accessibility">。扭矩参考区间 %1$d 至 %2$d，最大功率转速 %3$d。</string>
+    <string name="vehicle_mark_accessibility">。手动红区起点 %1$d</string>
+    <string name="vehicle_entry">车辆档案 ›</string>
+    <string name="vehicle_identified">确认车型 ›</string>
+    <string name="vehicle_fallback">手动选车 ›</string>
+    <string name="vehicle_live_hint">%1$d/%2$d 项 · %3$s rpm</string>
+    <string name="vehicle_demo_hint">模拟读数 · %1$s rpm</string>
+    <string name="vehicle_in_red">已达手动红区 %1$d</string>
+    <string name="vehicle_in_dial">已达表盘红区 %1$d</string>
+    <string name="vehicle_at_max">已达原厂上限 %1$d</string>
+    <string name="vehicle_manual_hint">手动红区 %1$d</string>
+    <string name="vehicle_torque_hint">峰值扭矩区间 %1$d–%2$d</string>
+    <string name="vehicle_overboost_hint">超增压扭矩区间 %1$d–%2$d</string>
+    <string name="vehicle_power_hint">最大功率转速 %1$d</string>
+    <string name="vehicle_manual">自定红区 ›</string>
+    <string name="vehicle_ghibli">Ghibli 330 ›</string>
+    <string name="vehicle_first">992.1 S ›</string>
+    <string name="vehicle_second">992.2 S ›</string>
+    <string name="vehicle_auto">自动匹配</string>
+    <string name="vehicle_generic">通用仪表</string>
+    <string name="vehicle_choice_ghibli">2015 Ghibli　330 PS · 243 kW</string>
+    <string name="vehicle_choice_first">992.1 Carrera S　450 PS · 331 kW</string>
+    <string name="vehicle_choice_second">992.2 Carrera S　480 PS · 353 kW</string>
+    <string name="vehicle_off">开启后读取 VIN，本机只保存识别码。关闭时仅本次使用。</string>
+    <string name="vehicle_idle">已开启 VIN 识别。首次接车后确认车型，预览不会绑定车辆。</string>
+    <string name="vehicle_wait">正在等待车辆识别结果…</string>
+    <string name="vehicle_new">已读取 VIN。请在停车时确认车型，保存后下次自动匹配。</string>
+    <string name="vehicle_known">已匹配本车。选通用仪表并留空红区，可解除本车绑定。</string>
+    <string name="vehicle_unknown">未读到有效 VIN。可以手动选择，断开后自动清除本次选择。</string>
+    <string name="vehicle_preview">预览仪表</string>
+    <string name="vehicle_demo_apply">更新演示</string>
+    <string name="vehicle_apply">仅本次使用</string>
+    <string name="vehicle_save">保存到本车</string>
+    <string name="vehicle_stay_generic">使用通用仪表</string>
+    <string name="vehicle_remove">解除本车绑定</string>
+    <string name="vehicle_forget">清除绑定</string>
+    <string name="vehicle_forget_question">清除所有车辆绑定和对应的工时、电压记录？操作无法撤销。未绑定记录、圈速和轨迹将保留。</string>
+    <string name="vehicle_unbind_question">解除本车绑定并删除本车的工时、电压记录？操作无法撤销。其他车辆、圈速和轨迹将保留。</string>
+    <string name="vehicle_ref">转速参考　/　rpm</string>
+    <string name="vehicle_no_ref">通用量程随本次峰值扩展。没有原厂参数时不推测红区。</string>
+    <string name="vehicle_torque_ghibli">超增压 500 N·m　%1$d–%2$d</string>
+    <string name="vehicle_torque_porsche">峰值 530 N·m　%1$d–%2$d</string>
+    <string name="vehicle_peak_power">最大功率转速　%1$d</string>
+    <string name="vehicle_max_rpm">原厂最高转速　%1$d</string>
+    <string name="vehicle_dial">表盘红区 %1$d　·　表底 %2$d</string>
+    <string name="vehicle_dial_caution">留空按表盘估读 %1$d rpm。ECU 限转未确认。</string>
+    <string name="vehicle_mark">红区起点（选填）</string>
+    <string name="vehicle_mark_error">请输入 %1$d–%2$d rpm 或留空</string>
+    <string name="vehicle_caution">按原车仪表填写。原厂最高转速仅供参考，请以车内仪表为准。</string>
+    <dimen name="vehicle_choice_height">48dp</dimen>
+    <dimen name="vehicle_ref_height">24dp</dimen>
+    <style name="VehicleToolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+    <style name="VehicleBody">
+        <item name="android:layout_above">@id/vehicleActions</item>
+    </style>
+    <style name="VehicleActions">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_alignParentBottom">true</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+    </style>
+    <style name="VehicleApply" parent="ObdAction">
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="VehicleChoice" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/vehicle_choice_height</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+    <style name="VehicleReference" parent="ObdCaption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/vehicle_ref_height</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <dimen name="vehicle_choice_height">44dp</dimen>
+    <dimen name="vehicle_ref_height">19dp</dimen>
+    <style name="VehicleToolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_toStartOf">@id/vehicleActions</item>
+    </style>
+    <style name="VehicleBody" />
+    <style name="VehicleActions">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_alignParentEnd">true</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+    <style name="VehicleApply" parent="ObdAction">
+        <item name="android:layout_width">112dp</item>
+        <item name="android:layout_height">50dp</item>
+    </style>
+</resources>

@@ -2,17 +2,31 @@
 
 # 赤弧 RED ARC
 
+**[下载 RED ARC 1.6.0 APK（6.3 MB）](https://github.com/shaojun366/red-arc/raw/refs/heads/android-beta/downloads/RedArc-1.6.0.apk)** · [安装说明与校验值](https://github.com/shaojun366/red-arc/tree/android-beta/downloads) · [验证记录](docs/verification-1.6.0.md)
+
+支持 Android 8.0 及以上。个人测试包沿用旧版测试证书，可直接覆盖同签名旧版。遇到签名冲突时请保留原应用和本地记录。
+
 用手机 GPS 或 Dragy Pro 录制赛道、自动记圈和回顾成绩。通过 ELM327 和标准 OBD-II 接口同时查看车辆数据。录制、画轨迹和计时都无需地图密钥。
 
 Kotlin · XML / ViewBinding · ViewModel · Room · Hilt · Google Maps
 
 [Dragy Pro 与手机回退](docs/dragy-pro.md) · [ELM327 车况](docs/ghibli-elm327.md) · [Maps / GPS 接入](docs/maps-gps-integration.md) · [完整界面预览](docs/preview.md) · [自动计时规则](docs/automatic-timing.md) · [构建检查](https://github.com/shaojun366/red-arc/actions/workflows/android.yml)
 
+## 1.6.0 发动机工时与电瓶电压
+
+<img src="docs/screenshots/run-hours-landscape.png" alt="模拟车辆的发动机运行时间、零转速电压和近期记录" width="810">
+
+在 **车况** 页点右下方的 **电压 · 工时**，查看本次发动机运行时长。开启 **车辆档案 → 自动匹配** 并保存到本车后，应用会按车累计工时。点电压旁的 **ⓘ** 可离线查看磷酸铁锂启动电瓶说明。查看[工时与电压记录方式](docs/engine-hours.md)和[本地验证范围](docs/verification-1.6.0.md)。
+
+## 车辆档案
+
+<img src="docs/screenshots/vehicle-demo-landscape.png" alt="992.1 Carrera S 横屏演示，转速条上方显示扭矩区间、最大功率点和原厂最高转速" width="810">
+
+在 **车况 → 车辆档案** 或点转速条，选择 2015 Ghibli 330 PS、911 Carrera S（992.1 / 992.2）或通用仪表。未接车时点「预览仪表」即可试用。开启「自动匹配」后，首次接车时确认车型并保存，之后按本机已绑定的 VIN 切换。没有有效 VIN 时回退到通用仪表，可以手动选择，仅本次有效。
+
+转速条上方标出扭矩参考区间与最大功率转速。Ghibli 330 按表盘参考从 6500 rpm 起标红，表底 8000 rpm，实际 ECU 限转未确认。手动输入的红区优先，清空可恢复默认。详见[参数来源与匹配说明](docs/vehicle-profiles.md)。
+
 ## 1.4.0 指挥中枢
-
-**[下载 RED ARC 1.4.0 APK](https://github.com/shaojun366/red-arc/raw/refs/heads/android-beta/downloads/RedArc-1.4.0.apk)** · [安装说明与校验值](https://github.com/shaojun366/red-arc/tree/android-beta/downloads) · [验证记录](docs/verification-1.4.0.md)
-
-Android 8.0 及以上。个人测试包沿用 1.2 的本地测试证书。请直接覆盖安装，若系统提示签名冲突，请保留原应用和本地记录。
 
 <img src="docs/screenshots/command-landscape.png" alt="指挥中枢的横屏车况演示，黄色车速与白色转速并排，右侧显示节气门、负荷、增压和温度等数据" width="810">
 
@@ -37,7 +51,7 @@ Android 8.0 及以上。个人测试包沿用 1.2 的本地测试证书。请直
 
 - 在 **车况** 页点「演示」即可离线试用。转速条下方的短线指示本次最高转速。车速、转速和压力各有峰值，点「重置峰值」从当前读数重新统计。
 - 在 **设置** 中预览熔岩红、脉冲紫、冰川蓝和指挥中枢。配色应用到实时、赛道、回顾和车况四页，重启后保留。
-- 无需手动选车。2015 款 Ghibli、911（992）和其他兼容车辆共用一套界面。每次连接都重新查询车载电脑支持的项目。上图为模拟读数，实际可用项目取决于车辆与适配器。
+- 查看基础读数无需选车。2015 款 Ghibli、911（992）和其他兼容车辆共用一套界面。每次连接都重新查询车载电脑支持的项目。上图为模拟读数，实际可用项目取决于车辆与适配器。
 
 新装默认熔岩红。原来选用黑金的用户升级后自动切换到指挥中枢，其他三种配色保持原有选择。桌面名称为 **RED ARC**，Android 应用 ID 保留为 `com.example.racerstats`。使用相同签名可覆盖升级，保留赛道和圈速。
 

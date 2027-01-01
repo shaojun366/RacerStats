@@ -19,6 +19,22 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CockpitTest {
+    @Test fun voltageTileKeepsItsLabelAndValueBesideTheBatteryInfoButton() = landscape { scenario ->
+        onView(withId(R.id.nav_obd)).perform(click())
+        onView(withId(R.id.obdDemo)).perform(click())
+        visible(R.id.obdVoltage, R.id.obdBatteryInfo)
+        scenario.onActivity { activity ->
+            val tile = activity.findViewById<android.view.View>(R.id.obdVoltage)
+            for (id in listOf(R.id.label, R.id.value, R.id.unit)) {
+                val text = tile.findViewById<TextView>(id)
+                val width = text.width - text.compoundPaddingLeft - text.compoundPaddingRight
+                assertTrue("Clipped ${text.text} in $width px", text.paint.measureText(text.text.toString()) <= width + 1)
+            }
+            assertTrue(activity.findViewById<android.view.View>(R.id.obdBatteryInfo).width >=
+                48 * activity.resources.displayMetrics.density - 1)
+        }
+    }
+
     private fun ActivityScenario<MainActivity>.rotate(landscape: Boolean) {
         val expected = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
         onActivity {
@@ -58,6 +74,29 @@ class CockpitTest {
 
     private fun visible(vararg ids: Int) = ids.forEach { onView(withId(it)).check(matches(isCompletelyDisplayed())) }
 
+    @Test fun runtimeAndBatteryGuideFitInLandscape() = landscape {
+        onView(withId(R.id.nav_obd)).perform(click())
+        visible(R.id.obdVoltage, R.id.obdBatteryInfo)
+        onView(withId(R.id.obdVoltage)).perform(click())
+        visible(R.id.runDuration, R.id.runTotal, R.id.runEcu, R.id.runBatteryInfo, R.id.runZeroTime, R.id.runCompare)
+        onView(withId(R.id.runBatteryInfo)).perform(click())
+        visible(R.id.batteryTarget, R.id.batteryUse, R.id.batterySoc, R.id.batteryCaution)
+        onView(withId(R.id.batteryBack)).perform(click())
+        visible(R.id.runDuration)
+    }
+
+    @Test fun profilePickerAndAllReferenceValuesFitInLandscape() = landscape {
+        onView(withId(R.id.nav_obd)).perform(click())
+        onView(withId(R.id.vehicleEntry)).perform(click())
+        visible(R.id.vehicleStatus, R.id.vehicleAuto, R.id.engineGeneric, R.id.engineGhibli,
+            R.id.engineCarrera1, R.id.engineCarrera2, R.id.applyVehicle)
+        onView(withId(R.id.engineCarrera2)).perform(click())
+        visible(R.id.profileTach, R.id.vehicleTorque, R.id.vehiclePower, R.id.vehicleMax,
+            R.id.vehicleMark, R.id.vehicleCaution)
+        onView(withId(R.id.applyVehicle)).perform(click())
+        visible(R.id.vehicleName, R.id.tach, R.id.obdRpm, R.id.obdVoltage, R.id.obdDemo)
+    }
+
     @Test fun commandHeadersKeepStatusAndLapCountReadable() {
         val prefs = InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("appearance", 0)
         val previous = prefs.getString("skin", null)
@@ -72,15 +111,18 @@ class CockpitTest {
                             val width = label.width - label.compoundPaddingLeft - label.compoundPaddingRight
                             val text = label.text.toString()
                             assertTrue("Clipped label $text in $width px", label.paint.measureText(text) <= width + 1)
+                            if (id == R.id.vehicleName) {
+                                assertTrue("Vehicle entry too small", label.textSize >= 11 * label.resources.displayMetrics.density - 1)
+                            }
                         }
                     }
                 }
                 fits(R.id.tvSessionState, R.id.tvLapCount)
                 onView(withId(R.id.nav_obd)).perform(click())
                 onView(withId(R.id.obdDemo)).perform(click())
-                fits(R.id.obdStatus, R.id.resetPeaks)
+                fits(R.id.obdStatus, R.id.vehicleName, R.id.resetPeaks)
                 scenario.rotate(landscape = false)
-                fits(R.id.obdStatus, R.id.resetPeaks)
+                fits(R.id.obdStatus, R.id.vehicleName, R.id.resetPeaks)
             }
         } finally {
             prefs.edit { putString("skin", previous) }

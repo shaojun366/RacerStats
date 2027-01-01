@@ -32,7 +32,13 @@
             <include android:id="@+id/obdAdvance" layout="@layout/item_obd_metric" />
             <View android:layout_width="1dp" android:layout_height="match_parent"
                 android:background="?attr/colorOutlineVariant" />
-            <include android:id="@+id/obdVoltage" layout="@layout/item_obd_metric" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="@dimen/obd_metric_height" android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <include android:id="@+id/obdVoltage" layout="@layout/item_obd_metric" />
+                <ImageButton android:id="@+id/obdBatteryInfo" style="@style/BatteryInfoButton"
+                    android:contentDescription="@string/battery_info" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

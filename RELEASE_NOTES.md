@@ -1,3 +1,17 @@
+# RED ARC 1.6.0
+
+- 点车况页电压卡查看[工时与电压](docs/engine-hours.md)。分开显示本次运行、本机累计和连接时读取的 ECU 累计工时。每组保留最近 12 次明细，已绑定车辆各自累计。
+- 记录带时间和来源的零转速电压。断开后保留历史，点电压旁的 ⓘ 可离线查阅磷酸铁锂启动电瓶说明。
+- Ghibli 330 的参考红区从 6500 rpm 开始，表底为 8000 rpm。保留已有的手动设置。
+- 版本代码 8。沿用 1.5.0 的包名和本地测试证书。详见[本地验证范围](docs/verification-1.6.0.md)。
+
+# RED ARC 1.5.0
+
+- 「车况」新增[车辆档案](docs/vehicle-profiles.md)。点左上角或转速条即可预览，横屏并排显示车型与参考值。
+- 开启自动匹配后，首次停车连接时确认并保存。可用一个适配器轮换多辆车。识别失败时仅手动选择本次仪表，未绑定车辆不会沿用其他车的设置。
+- 2015 Ghibli 330 PS、992.1 Carrera S 和 992.2 Carrera S 共用仪表，按车型显示扭矩参考区间与最大功率点。支持手动填写原车红区，通用仪表仍随本次峰值扩展量程。
+- 包名和本地签名沿用上一版，版本代码 7。详见[本地验证范围](docs/verification-1.5.0.md)。
+
 # RED ARC 1.4.0
 
 [下载 Android 测试包](https://github.com/shaojun366/red-arc/raw/refs/heads/android-beta/downloads/RedArc-1.4.0.apk) · [查看界面](docs/preview.md) · [验证范围](docs/verification-1.4.0.md)

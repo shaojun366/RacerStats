@@ -66,6 +66,22 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
             if (model.state.value.phase == Phase.DEMO) model.stop() else model.demo()
         }
         ui.cluster.obdInfo.setOnClickListener { showDetails() }
+        ui.metrics.obdBatteryInfo.setOnClickListener { openBatteryGuide() }
+        val openVehicle = View.OnClickListener {
+            if (!childFragmentManager.isStateSaved && childFragmentManager.findFragmentByTag("vehicle") == null) {
+                VehicleDialog().showNow(childFragmentManager, "vehicle")
+            }
+        }
+        ui.cluster.vehicleEntry.setOnClickListener(openVehicle)
+        ui.cluster.tach.setOnClickListener(openVehicle)
+        ui.metrics.obdVoltage.root.apply {
+            isFocusable = true
+            setOnClickListener {
+                if (!childFragmentManager.isStateSaved && childFragmentManager.findFragmentByTag("runs") == null) {
+                    RunDialog().showNow(childFragmentManager, "runs")
+                }
+            }
+        }
         ui.cluster.resetPeaks.setOnClickListener { model.resetPeaks() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -223,7 +239,7 @@ class ObdFragment : Fragment(R.layout.fragment_obd) {
                     Pid.LOAD to R.string.obd_load, Pid.ADVANCE to R.string.obd_advance,
                     Pid.MAF to R.string.obd_flow, Pid.COOLANT to R.string.obd_coolant,
                     Pid.OIL to R.string.obd_oil, Pid.INTAKE to R.string.obd_intake,
-                    Pid.VOLTAGE to R.string.obd_voltage
+                    Pid.VOLTAGE to R.string.obd_voltage_source
                 )
                 for ((pid, title) in labels) {
                     val value = state.readings.values[pid]

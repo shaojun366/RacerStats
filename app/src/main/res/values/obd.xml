@@ -25,8 +25,10 @@
     <string name="obd_manifold_peak">绝压峰值</string>
     <string name="obd_oil">机油温度</string>
     <string name="obd_intake">进气温度</string>
-    <string name="obd_voltage">ECU 电压</string>
-    <string name="obd_adapter_voltage">适配器电压</string>
+    <string name="obd_voltage">ECU 电压 · 工时 ›</string>
+    <string name="obd_adapter_voltage">ELM 电压 · 工时 ›</string>
+    <string name="obd_short_voltage">ECU · 工时 ›</string>
+    <string name="obd_short_adapter_voltage">ELM · 工时 ›</string>
     <string name="obd_map">进气歧管绝对压力</string>
     <string name="obd_baro">大气压</string>
     <string name="obd_connect">连接 ELM327</string>
@@ -80,7 +82,7 @@
     <string name="obd_port">端口</string>
     <string name="obd_invalid_address">请输入有效的局域网 IPv4 地址和端口（1–65535）。</string>
     <string name="obd_manifold">歧管绝压</string>
-    <string name="obd_details_text">每次连接都会重新检测车辆支持的标准 OBD-II 数据，无需指定车型。横线表示当前没有有效读数。\n\n增压估算（bar）=（歧管绝压 − 大气压）÷ 100。缺少有效大气压时，直接显示歧管绝压（kPa）。\n\n节气门位置与油门踏板位置不同。若仅支持相对节气门，会另行标注。发动机负荷为 ECU 计算值。进气流量按质量显示（g/s）。\n\n车辆未报告控制模块电压时，尝试读取适配器电压。\n\n转速条单位为千转/分。色带仅指示显示范围，不代表原厂转速限制。下方短线标记本次峰值。断开连接或退出演示后峰值清空。在赤弧内切页保持车辆连接，退到后台会断开。请停车后操作。</string>
+    <string name="obd_details_text">每次连接都会重新检测车辆支持的标准 OBD-II 数据，无需指定车型。横线表示当前没有有效读数。\n\n增压估算（bar）=（歧管绝压 − 大气压）÷ 100。缺少有效大气压时，直接显示歧管绝压（kPa）。\n\n节气门位置与油门踏板位置不同。若仅支持相对节气门，会另行标注。发动机负荷为 ECU 计算值。进气流量按质量显示（g/s）。\n\n车辆未报告控制模块电压时，尝试读取适配器电压。点电压卡查看工时与历史，点旁边的 ⓘ 查看 12 V 磷酸铁锂电瓶说明。\n\n点转速条可选车辆档案。转速条单位为千转/分。上方色线标出扭矩参考区间，菱形标出最大功率转速，下方短线标出本次峰值。手填红区优先。留空时 Ghibli 330 按表盘估读 6500 rpm，表底 8000 rpm，ECU 限转未确认。Carrera S 采用原厂最高转速。请以原车仪表为准。\n\n断开连接或退出演示后峰值清空。在赤弧内切页保持车辆连接，退到后台会断开。请停车后操作。</string>
     <string name="obd_missing">--</string>
     <string name="obd_unsupported">车辆未报告</string>
     <string name="obd_no_reading">暂无数据</string>
