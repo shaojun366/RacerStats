@@ -1,0 +1,87 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout style="@style/RunStrip">
+        <ImageButton android:id="@+id/runBack" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" app:tint="@color/text"
+            android:src="@drawable/ic_track_back" android:contentDescription="@string/vehicle_back" />
+        <TextView style="@style/RunCell" android:layout_height="48dp" android:text="@string/run_title"
+            android:textColor="@color/text" android:autoSizeMaxTextSize="20sp" />
+        <TextView android:id="@+id/runPicker" style="@style/RunLink" />
+        <ImageButton android:id="@+id/runInfo" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" app:tint="?attr/colorOnSurfaceVariant"
+            android:src="@drawable/ic_info" android:contentDescription="@string/run_info" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout style="@style/LibraryPage" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp" android:baselineAligned="false">
+            <LinearLayout style="@style/ReceiverPanel">
+                <LinearLayout style="@style/RunCard">
+                    <LinearLayout style="@style/RunStrip">
+                        <TextView android:id="@+id/runDurationTitle" style="@style/RunCell"
+                            android:textColor="@color/text" android:textStyle="bold" />
+                        <TextView android:id="@+id/runStatus" style="@style/RunCell"
+                            android:gravity="center_vertical|end" android:layout_weight="1.25" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/runDuration" style="@style/ObdNumber"
+                        android:layout_height="@dimen/run_clock" android:textStyle="bold" android:fontFamily="monospace"
+                        android:textColor="?attr/colorPrimary" android:autoSizeMaxTextSize="52sp" />
+                    <LinearLayout style="@style/RunStrip">
+                        <TextView style="@style/RunCell" android:text="@string/run_local" />
+                        <TextView style="@style/RunCell" android:text="@string/run_ecu" />
+                    </LinearLayout>
+                    <LinearLayout style="@style/RunStrip">
+                        <TextView android:id="@+id/runTotal" style="@style/RunValue" />
+                        <TextView android:id="@+id/runEcu" style="@style/RunValue" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout style="@style/RunCard" android:layout_marginTop="@dimen/run_pad"
+                    android:background="?attr/instrumentPanel">
+                    <LinearLayout style="@style/RunStrip">
+                        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                            android:orientation="vertical">
+                            <LinearLayout style="@style/RunStrip">
+                                <TextView android:id="@+id/runVoltTitle" style="@style/RunCell" />
+                                <TextView style="@style/RunCell" android:text="@string/run_zero_title" />
+                            </LinearLayout>
+                            <LinearLayout style="@style/RunStrip">
+                                <TextView android:id="@+id/runVolts" style="@style/RunVolt" />
+                                <TextView android:id="@+id/runZero" style="@style/RunVolt" android:textColor="?attr/colorPrimary" />
+                            </LinearLayout>
+                            <LinearLayout style="@style/RunStrip">
+                                <TextView android:id="@+id/runVoltTime" style="@style/RunCell" android:paddingStart="0dp" android:paddingEnd="4dp" />
+                                <TextView android:id="@+id/runZeroTime" style="@style/RunCell" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <ImageButton android:id="@+id/runBatteryInfo" style="@style/BatteryInfoButton"
+                            android:contentDescription="@string/battery_info" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/runCompare" style="@style/RunSmall"
+                        android:layout_marginTop="3dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/ReceiverPanel">
+                <LinearLayout style="@style/RunCard" android:paddingTop="0dp" android:background="?attr/instrumentPanel">
+                    <LinearLayout style="@style/RunStrip">
+                        <TextView style="@style/RunCell" android:layout_height="48dp" android:text="@string/run_recent"
+                            android:autoSizeMaxTextSize="16sp" android:textStyle="bold" android:textColor="@color/text" />
+                        <TextView android:id="@+id/runMore" style="@style/RunLink" />
+                    </LinearLayout>
+                    <LinearLayout style="@style/RunStrip" android:id="@+id/runColumns">
+                        <TextView style="@style/RunCell" android:text="@string/run_time" android:layout_weight="1.22" />
+                        <TextView style="@style/RunCell" android:text="@string/run_length" android:gravity="center" />
+                        <TextView style="@style/RunCell" android:text="@string/run_zero_column"
+                            android:gravity="center_vertical|end" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/runRows" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="vertical" />
+                    <TextView android:id="@+id/runEmpty" style="@style/ObdCaption"
+                        android:layout_width="match_parent" android:text="@string/run_none"
+                        android:minHeight="74dp" android:gravity="center_vertical" android:textSize="14sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/runHint" style="@style/ObdCaption" android:layout_width="match_parent"
+                    android:paddingHorizontal="3dp" android:paddingVertical="6dp" android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

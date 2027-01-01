@@ -17,7 +17,7 @@ internal enum class Pid(val code: Int, private val bytes: Int = 1) {
             RPM -> raw / 4.0
             SPEED, BARO, MAP -> raw.toDouble()
             COOLANT, INTAKE, OIL -> raw - 40.0
-            VOLTAGE -> raw / 1000.0
+            VOLTAGE -> raw.takeIf { it in 1L..65534L }?.div(1000.0)
             THROTTLE, RELATIVE_THROTTLE, LOAD -> raw * 100.0 / 255.0
             ADVANCE -> raw / 2.0 - 64.0
             MAF -> raw / 100.0
@@ -29,6 +29,46 @@ internal enum class Pid(val code: Int, private val bytes: Int = 1) {
 internal fun supportedCodes(base: Int, reply: String): Set<Int>? {
     val mask = payloads(reply, base, 4).reduceOrNull(Long::or) ?: return null
     return (1..32).filter { mask and (1L shl (32 - it)) != 0L }.mapTo(mutableSetOf()) { base + it }
+}
+
+/** J1979-DA B107. Bit zero authorizes the first unsigned counter. Ignore idle and PTO time. */
+internal fun decodeEngineSeconds(reply: String): Long? {
+    val data = longPayload(replyLines(reply, "017F"), 15) ?: return null
+    if (!data.startsWith("417F") || data.substring(4, 6).toInt(16) !in setOf(1, 3, 5, 7)) return null
+    return data.substring(6, 14).toLong(16)
+}
+
+internal fun replyLines(reply: String, command: String) = reply.lineSequence()
+    .map { it.trim().replace(" ", "").replace("\t", "").uppercase().removePrefix("SEARCHING...") }
+    .filter { it.isNotEmpty() }.dropWhile { it == command }.toList()
+
+private val canFrame = Regex("(7E[89A-F]|18DAF1[0-9A-F]{2})([0-9A-F]{6,16})")
+
+/** Both VIN and the engine counters fit three ISO-TP frames. Reject mixed ECUs or missing bytes. */
+internal fun longPayload(lines: List<String>, bytes: Int): String? {
+    val size = bytes.toString(16).uppercase().padStart(3, '0')
+    val frames = if (lines.firstOrNull() == size) lines.drop(1) else lines
+    val data = when {
+        frames.size == 1 -> frames.single()
+        frames.size == 3 && frames[0].startsWith("0:") -> {
+            val lengths = listOf(6, 7, bytes - 13)
+            if (frames.indices.any { !frames[it].startsWith("$it:") || frames[it].length != 2 + lengths[it] * 2 }) return null
+            frames.joinToString("") { it.drop(2) }
+        }
+        frames.size == 3 -> {
+            val raw = frames.map { canFrame.matchEntire(it)?.groupValues ?: return null }
+            if (raw.any { it[1] != raw.first()[1] }) return null
+            val starts = listOf("1$size", "21", "22")
+            if (raw.indices.any { !raw[it][2].startsWith(starts[it]) }) return null
+            if (raw[0][2].length != 16 || raw[1][2].length != 16) return null
+            val tail = raw[2][2].drop(2)
+            val needed = (bytes - 13) * 2
+            if (tail.length != 14 && tail.length != needed) return null
+            raw[0][2].drop(4) + raw[1][2].drop(2) + tail.take(needed)
+        }
+        else -> return null
+    }
+    return data.takeIf { it.length == bytes * 2 && it.all { c -> c in "0123456789ABCDEF" } }
 }
 
 private val header = Regex("^(?:7E[89A-F]|18DAF1[0-9A-F]{2})0([3-6])")

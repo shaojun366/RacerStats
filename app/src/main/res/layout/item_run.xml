@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/RunStrip"
+    android:layout_height="@dimen/run_row" android:foreground="?attr/selectableItemBackground">
+    <TextView android:id="@+id/runDate" style="@style/RunCell" android:layout_weight="1.22"
+        android:textColor="@color/text" android:autoSizeMaxTextSize="15sp" />
+    <TextView android:id="@+id/runTime" style="@style/RunCell" android:gravity="center" android:fontFamily="monospace"
+        android:textColor="@color/text" android:autoSizeMaxTextSize="16sp" />
+    <TextView android:id="@+id/runVoltage" style="@style/RunCell" android:gravity="center_vertical|end"
+        android:textColor="?attr/colorPrimary" android:autoSizeMaxTextSize="16sp" />
+</LinearLayout>

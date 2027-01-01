@@ -178,6 +178,7 @@ class AppearanceTest {
                 "0100" -> "41 00 00 10 00 00"
                 "010C" -> "41 0C 2E E0"
                 "ATRV" -> "13.8V"
+                "0902" -> "NO DATA" // Vehicle matching may already be enabled after an upgrade.
                 else -> error("Unexpected command $command")
             }
         }
@@ -226,9 +227,21 @@ class AppearanceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             selectSkin("指挥中枢")
             scenario.onActivity { ViewModelProvider(it)[SessionViewModel::class.java].start() }
-            onView(withId(R.id.btnLap)).perform(click())
-            scenario.onActivity { ViewModelProvider(it)[SessionViewModel::class.java].stop() }
+            // Starting directly on the model bypasses the start button's immediate render.
+            awaitUi(scenario, "Lap button did not become available") {
+                it.findViewById<View>(R.id.btnLap)?.isEnabled == true
+            }
+            onView(withId(R.id.btnLap)).check(matches(isEnabled())).perform(click())
+            scenario.onActivity {
+                val model = ViewModelProvider(it)[SessionViewModel::class.java]
+                val recorded = model.sessionLaps.value.orEmpty().single()
+                assertEquals(recorded, model.history.value.orEmpty().last())
+                model.stop()
+            }
             onView(withId(R.id.nav_review)).perform(click())
+            awaitUi(scenario, "Saved lap was not laid out") {
+                it.findViewById<android.view.ViewGroup>(R.id.recyclerLaps)?.getChildAt(0) != null
+            }
             onView(withId(R.id.recyclerLaps)).check { list, _ ->
                 val row = (list as android.view.ViewGroup).getChildAt(0)
                 assertNotNull("Missing saved lap", row)

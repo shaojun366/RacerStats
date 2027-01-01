@@ -1,0 +1,54 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout style="@style/RunStrip">
+        <ImageButton android:id="@+id/batteryBack" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" app:tint="@color/text"
+            android:src="@drawable/ic_track_back" android:contentDescription="@string/navigate_back" />
+        <TextView style="@style/RunCell" android:layout_height="48dp" android:text="@string/battery_title"
+            android:textColor="@color/text" android:autoSizeMaxTextSize="20sp" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout style="@style/LibraryPage" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp" android:baselineAligned="false">
+            <LinearLayout style="@style/ReceiverPanel">
+                <LinearLayout style="@style/RunCard">
+                    <TextView style="@style/BatteryLabel" android:text="@string/battery_rest" />
+                    <TextView android:id="@+id/batteryTarget" style="@style/ObdNumber"
+                        android:text="@string/battery_target" android:layout_height="@dimen/run_clock"
+                        android:textStyle="bold" android:autoSizeMaxTextSize="50sp" android:textColor="?attr/colorPrimary" />
+                    <TextView style="@style/BatteryText" android:text="@string/battery_check" />
+                </LinearLayout>
+                <LinearLayout style="@style/RunCard" android:background="?attr/instrumentPanel"
+                    android:layout_marginTop="@dimen/run_pad">
+                    <TextView style="@style/BatteryLabel" android:text="@string/battery_running" />
+                    <TextView android:id="@+id/batteryUse" style="@style/ObdNumber"
+                        android:text="@string/battery_use" android:textStyle="bold"
+                        android:layout_height="@dimen/run_voltage" android:autoSizeMaxTextSize="30sp" />
+                    <TextView style="@style/BatteryText" android:text="@string/battery_regulation" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/ReceiverPanel">
+                <LinearLayout style="@style/RunCard" android:background="?attr/instrumentPanel">
+                    <TextView style="@style/BatteryLabel" android:text="@string/battery_example" />
+                    <LinearLayout style="@style/RunStrip" android:layout_marginTop="6dp">
+                        <TextView style="@style/RunValue" android:text="@string/battery_high" />
+                        <TextView style="@style/RunCell" android:gravity="center_vertical|end"
+                            android:textColor="?attr/colorPrimary" android:text="@string/battery_full" />
+                    </LinearLayout>
+                    <ProgressBar style="@style/BatteryBar" android:progress="100" />
+                    <LinearLayout style="@style/RunStrip">
+                        <TextView style="@style/RunValue" android:text="@string/battery_mid" />
+                        <TextView android:id="@+id/batterySoc" style="@style/RunCell" android:gravity="center_vertical|end"
+                            android:textColor="?attr/colorPrimary" android:text="@string/battery_soc" />
+                    </LinearLayout>
+                    <ProgressBar style="@style/BatteryBar" android:progress="40" />
+                    <TextView style="@style/BatteryText" android:text="@string/battery_flat" />
+                </LinearLayout>
+                <TextView android:id="@+id/batteryCaution" style="@style/BatteryText"
+                    android:paddingHorizontal="4dp" android:layout_marginTop="@dimen/run_pad"
+                    android:text="@string/battery_caution" android:textColor="@color/text" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

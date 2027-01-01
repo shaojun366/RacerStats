@@ -2,4 +2,5 @@
 <full-backup-content>
     <!-- A receiver paired on this phone should not be restored on a different phone. -->
     <exclude domain="sharedpref" path="gps_receiver.xml" />
+    <exclude domain="sharedpref" path="vehicle_profiles.xml" />
 </full-backup-content>

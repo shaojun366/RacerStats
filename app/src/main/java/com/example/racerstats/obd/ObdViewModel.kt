@@ -1,7 +1,8 @@
 package com.example.racerstats.obd
 
+import android.app.Application
 import android.os.SystemClock
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -10,17 +11,65 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.sin
 
-internal class ObdViewModel : ViewModel() {
+internal class ObdViewModel(application: Application) : AndroidViewModel(application) {
+    private val profiles = VehicleProfiles(application)
+    private val journal = RunJournal(application)
+    fun records() = journal.records()
+    val automatic get() = profiles.vinSalt != null
+    val hasBindings get() = profiles.hasBindings
     private val dashboard = MutableStateFlow(Dashboard())
     val state = dashboard.asStateFlow()
     private var job: Job? = null
 
     private fun display(frame: Dashboard) {
-        dashboard.value = when (frame.phase) {
+        val previous = dashboard.value
+        val vehicle = if (automatic) frame.vehicle else VehicleId.NotRead
+        val next = when (frame.phase) {
             Phase.DEMO, Phase.SEARCHING, Phase.LIVE ->
-                frame.copy(peaks = dashboard.value.peaks.include(frame.readings))
+                frame.copy(
+                    peaks = previous.peaks.include(frame.readings),
+                    vehicle = vehicle,
+                    profile = if (vehicle === previous.vehicle) previous.profile else profiles.find(vehicle)
+                )
             else -> frame
         }
+        dashboard.value = if (next.phase == Phase.DEMO) next else next.copy(book = journal.observe(next))
+    }
+
+    fun setAutomatic(enabled: Boolean) {
+        if (automatic == enabled) return
+        profiles.enable(enabled)
+        val current = dashboard.value
+        if (current.isConnectedOrConnecting) {
+            if (!enabled) journal.finish()
+            dashboard.value = current.copy(vehicle = VehicleId.NotRead, profile = VehicleProfile(),
+                book = if (enabled) current.book else null)
+        }
+    }
+
+    fun forgetAll() {
+        journal.forgetConfirmed()
+        profiles.forgetAll()
+        val current = dashboard.value
+        if (automatic && current.vehicle is VehicleId.Known) {
+            dashboard.value = current.copy(profile = VehicleProfile(), book = null)
+        }
+    }
+
+    fun applyProfile(profile: VehicleProfile): Boolean {
+        val current = dashboard.value
+        if (current.phase == Phase.LIVE) {
+            if (automatic && current.vehicle == VehicleId.NotRead) return false
+            profiles.remember(current.vehicle, profile)
+            if (current.vehicle is VehicleId.Known && current.profile != VehicleProfile() && profile == VehicleProfile()) {
+                journal.forgetConfirmed(current.vehicle.key)
+                dashboard.value = current.copy(profile = profile, book = null)
+                return true
+            }
+        } else if (current.phase != Phase.DEMO) return false
+        val next = current.copy(profile = profile)
+        dashboard.value = if (next.phase == Phase.LIVE) next.copy(book = journal.observe(next)) else next
+        return true
     }
 
     fun resetPeaks() {
@@ -32,12 +81,13 @@ internal class ObdViewModel : ViewModel() {
         stop()
         dashboard.value = Dashboard(Phase.CONNECTING)
         job = viewModelScope.launch {
-            monitor(createLink, SystemClock::elapsedRealtime).collect { display(it) }
+            monitor(createLink, { profiles.vinSalt }, SystemClock::elapsedRealtime).collect { display(it) }
         }
     }
 
-    fun demo() {
+    fun demo(profile: VehicleProfile = VehicleProfile()) {
         stop()
+        dashboard.value = Dashboard(Phase.DEMO, profile = profile)
         job = viewModelScope.launch {
             val start = SystemClock.elapsedRealtime()
             while (true) {
@@ -64,6 +114,12 @@ internal class ObdViewModel : ViewModel() {
     fun stop() {
         job?.cancel()
         job = null
+        journal.finish()
         dashboard.value = Dashboard()
+    }
+
+    override fun onCleared() {
+        journal.finish()
+        super.onCleared()
     }
 }

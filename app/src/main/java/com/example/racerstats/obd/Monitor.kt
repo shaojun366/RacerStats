@@ -5,6 +5,7 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -17,7 +18,11 @@ internal data class Dashboard(
     val readings: Readings = Readings(),
     val supported: Set<Pid> = emptySet(),
     val issue: Issue? = null,
-    val peaks: Peaks = Peaks()
+    val peaks: Peaks = Peaks(),
+    val vehicle: VehicleId = VehicleId.NotRead,
+    val profile: VehicleProfile = VehicleProfile(),
+    val ecuSeconds: Long? = null,
+    val book: RunBook? = null
 ) {
     val isConnectedOrConnecting get() = phase == Phase.LIVE || phase == Phase.SEARCHING || phase == Phase.CONNECTING
 }
@@ -53,7 +58,35 @@ private suspend fun <T : Any> ElmLink.bounded(timeoutMs: Long, action: suspend (
         }
     } ?: throw ElmFailure(Issue.TIMEOUT)
 
-internal fun monitor(createLink: () -> ElmLink, nowMs: () -> Long): Flow<Dashboard> = flow {
+internal fun monitor(
+    createLink: () -> ElmLink,
+    vinSalt: () -> String? = { null },
+    nowMs: () -> Long
+): Flow<Dashboard> = flow {
+    try {
+        monitorSession(createLink, vinSalt, nowMs, retry = null)
+    } catch (timeout: OptionalTimeout) {
+        // Never reuse a socket with a late response. Retry at most once, omitting the query.
+        monitorSession(createLink, vinSalt, nowMs, retry = timeout)
+    }
+}.catch { failure ->
+    val issue = when (failure) {
+        is ElmFailure -> failure.issue
+        is SecurityException -> Issue.PERMISSION
+        is IOException -> Issue.DISCONNECTED
+        else -> throw failure
+    }
+    emit(Dashboard(Phase.ERROR, issue = issue))
+}.flowOn(Dispatchers.IO)
+
+private class OptionalTimeout(val vin: Boolean) : IOException()
+
+private suspend fun FlowCollector<Dashboard>.monitorSession(
+    createLink: () -> ElmLink,
+    vinSalt: () -> String?,
+    nowMs: () -> Long,
+    retry: OptionalTimeout?
+) {
     emit(Dashboard(Phase.CONNECTING))
     val link = try {
         createLink()
@@ -78,17 +111,27 @@ internal fun monitor(createLink: () -> ElmLink, nowMs: () -> Long): Flow<Dashboa
             link.bounded(timeout) { link.request(command) }
         }
         val supported = session.initialize()
+        val ecuSeconds = if (retry != null) null else try {
+            session.engineSeconds()
+        } catch (failure: ElmFailure) {
+            if (failure.issue == Issue.TIMEOUT) throw OptionalTimeout(vin = false)
+            throw failure
+        }
+        suspend fun identifyIfEnabled(): VehicleId {
+            val salt = vinSalt() ?: return VehicleId.NotRead
+            return try {
+                session.identify(salt)
+            } catch (failure: ElmFailure) {
+                if (retry == null && failure.issue == Issue.TIMEOUT) throw OptionalTimeout(vin = true)
+                throw failure
+            }
+        }
+        var vehicle = if (retry?.vin == true) VehicleId.Unavailable else identifyIfEnabled()
         session.poll(supported, nowMs).collect { readings ->
             val phase = if (readings.values.isEmpty()) Phase.SEARCHING else Phase.LIVE
-            emit(Dashboard(phase, readings, supported))
+            emit(Dashboard(phase, readings, supported, vehicle = vehicle, ecuSeconds = ecuSeconds))
+            // First opt-in can happen after connecting. Keep requests serial on the same link.
+            if (vehicle == VehicleId.NotRead) vehicle = identifyIfEnabled()
         }
     }
-}.catch { failure ->
-    val issue = when (failure) {
-        is ElmFailure -> failure.issue
-        is SecurityException -> Issue.PERMISSION
-        is IOException -> Issue.DISCONNECTED
-        else -> throw failure
-    }
-    emit(Dashboard(Phase.ERROR, issue = issue))
-}.flowOn(Dispatchers.IO)
+}

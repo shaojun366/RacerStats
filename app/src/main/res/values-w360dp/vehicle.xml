@@ -1,0 +1,4 @@
+<resources>
+    <string name="vehicle_sector" translatable="false">@string/sector_engine</string>
+    <dimen name="vehicle_sector_width">@dimen/sector_width</dimen>
+</resources>

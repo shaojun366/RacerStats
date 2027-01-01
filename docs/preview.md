@@ -2,6 +2,16 @@
 
 这些图片来自赤弧在 Android 模拟器中的实际运行，展示深色界面与完整操作入口。赛道、位置和圈速来自合成测试数据，不代表真实驾驶成绩或手机定位精度。
 
+## 1.6.0 工时与电瓶
+
+点车况页的电压卡看本次工时、累计工时与零转速电压，点电压旁的 ⓘ 看磷酸铁锂电瓶说明。下方车辆读数均为模拟数据。详见[工时记录与电压说明](engine-hours.md)和[车辆档案与转速条](vehicle-profiles.md)。
+
+<img src="screenshots/run-hours-landscape.png" alt="992.1 S 的本次运行、本机累计、ECU 工时和两次零转速电压对照" width="800">
+
+<img src="screenshots/battery-guide-landscape.png" alt="12 V 磷酸铁锂电瓶的静置复查参考、工作范围和剩余电量示例" width="800">
+
+<img src="screenshots/ghibli-dial-landscape.png" alt="Ghibli 330 表盘转速参考与手动红区选项" width="800">
+
 ## 1.4.0 指挥中枢
 
 <img src="screenshots/command-landscape.png" alt="指挥中枢横屏演示，七段车速与转速、峰值线和八项发动机参数同时可见" width="800">

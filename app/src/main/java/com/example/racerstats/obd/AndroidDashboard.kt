@@ -2,6 +2,7 @@ package com.example.racerstats.obd
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
@@ -28,6 +29,10 @@ private fun ItemObdMetricBinding.setup(title: Int, symbol: Int, suffix: String, 
     unit.text = suffix
 }
 
+private val FragmentObdBinding.narrowVoltage: Boolean get() = root.resources.configuration.run {
+    screenWidthDp < if (orientation == Configuration.ORIENTATION_LANDSCAPE) 640 else 360
+}
+
 internal fun FragmentObdBinding.setupMetrics() {
     val ctx = root.context
     metrics.obdBoost.setup(R.string.obd_boost, R.drawable.ic_obd_boost, "bar", ctx.skinPrimary)
@@ -41,6 +46,11 @@ internal fun FragmentObdBinding.setupMetrics() {
     metrics.obdOil.setup(R.string.obd_oil, R.drawable.ic_obd_oil, "°C", ctx.skinWarning)
     metrics.obdIntake.setup(R.string.obd_intake, R.drawable.ic_obd_intake, "°C", ctx.skinSecondary)
     metrics.obdVoltage.setup(R.string.obd_voltage, R.drawable.ic_obd_voltage, "V", ctx.skinSecondary)
+    metrics.obdVoltage.label.setTextColor(ctx.skinPrimary)
+    if (narrowVoltage) {
+        metrics.obdVoltage.label.setCompoundDrawablesRelative(null, null, null, null)
+        metrics.obdVoltage.root.setPaddingRelative((6 * root.resources.displayMetrics.density).roundToInt(), 0, 0, 0)
+    }
 }
 
 private fun TextView.show(value: String) {
@@ -82,9 +92,14 @@ internal fun FragmentObdBinding.render(state: Dashboard) {
         else -> ctx.skinSecondary
     }
     cluster.obdStatus.show(ctx.getString(status))
+    cluster.vehicleName.show(ctx.getString(state.profileLabel))
     cluster.obdStatus.setTextColor(color)
     obdHint.show(ctx.hintFor(state))
-    obdHint.setTextColor(if (demo || state.issue != null) color else ctx.skinMuted)
+    obdHint.setTextColor(when {
+        state.profile.atLimit(values[Pid.RPM]) -> ctx.skinBad
+        demo || state.issue != null -> color
+        else -> ctx.skinMuted
+    })
     actions.obdConnect.show(ctx.getString(if (active) R.string.obd_disconnect else R.string.obd_connect))
     actions.obdDemo.show(ctx.getString(if (demo) R.string.obd_stop_demo else R.string.obd_demo))
     actions.obdDemo.isEnabled = !active
@@ -92,7 +107,10 @@ internal fun FragmentObdBinding.render(state: Dashboard) {
     root.keepScreenOn = state.phase == Phase.LIVE
     cluster.resetPeaks.isEnabled = demo || state.phase == Phase.LIVE
     cluster.resetPeaks.alpha = if (cluster.resetPeaks.isEnabled) 1f else 0.45f
-    cluster.tach.showRpm(values[Pid.RPM], state.peaks)
+    cluster.tach.showRpm(values[Pid.RPM], state.peaks, state.profile)
+    if (cluster.obdRpm.currentTextColor != cluster.tach.rpmColor) {
+        cluster.obdRpm.setTextColor(cluster.tach.rpmColor)
+    }
     cluster.speedPeak.peak(state.peaks.speed)
     cluster.rpmPeak.peak(state.peaks.rpm)
     cluster.obdSpeed.number(values[Pid.SPEED])
@@ -124,15 +142,24 @@ internal fun FragmentObdBinding.render(state: Dashboard) {
     metrics.obdOil.value.number(values[Pid.OIL])
     metrics.obdIntake.value.number(values[Pid.INTAKE])
     val adapter = state.readings.adapterVolts
-    metrics.obdVoltage.label.show(ctx.getString(if (adapter == null) R.string.obd_voltage else R.string.obd_adapter_voltage))
+    val voltageLabel = when {
+        narrowVoltage && adapter != null -> R.string.obd_short_adapter_voltage
+        narrowVoltage -> R.string.obd_short_voltage
+        adapter != null -> R.string.obd_adapter_voltage
+        else -> R.string.obd_voltage
+    }
+    metrics.obdVoltage.label.show(ctx.getString(voltageLabel))
     if (adapter == null) metrics.obdVoltage.value.number(values[Pid.VOLTAGE], "%.2f")
     else metrics.obdVoltage.value.number(adapter, "%.1f")
 }
 
 private fun Context.hintFor(state: Dashboard): String = when (state.phase) {
     Phase.IDLE -> getString(R.string.obd_hint)
-    Phase.DEMO -> getString(R.string.obd_demo_hint)
-    Phase.LIVE -> getString(R.string.obd_live_hint, state.readings.values.size, state.supported.size)
+    Phase.DEMO -> rpmReference(state)?.let { getString(R.string.vehicle_demo_hint, it) }
+        ?: getString(R.string.obd_demo_hint)
+    Phase.LIVE -> rpmReference(state)?.let {
+        getString(R.string.vehicle_live_hint, state.readings.values.size, state.supported.size, it)
+    } ?: getString(R.string.obd_live_hint, state.readings.values.size, state.supported.size)
     Phase.CONNECTING -> getString(R.string.obd_connect_hint)
     Phase.SEARCHING -> getString(if (state.supported.isEmpty()) R.string.obd_search_hint else R.string.obd_wait_hint)
     Phase.ERROR -> getString(when (state.issue) {
@@ -147,4 +174,23 @@ private fun Context.hintFor(state: Dashboard): String = when (state.phase) {
         Issue.DISCONNECTED -> R.string.obd_err_lost
         else -> R.string.obd_err_connect
     })
+}
+
+/** Only reference RPM ranges here. Throttle and measured engine torque may be unknown. */
+private fun Context.rpmReference(state: Dashboard): String? {
+    val rpm = state.readings.values[Pid.RPM] ?: return null
+    val profile = state.profile
+    val engine = profile.engine
+    if (profile.atLimit(rpm)) {
+        val message = when {
+            profile.redline != null -> R.string.vehicle_in_red
+            engine.dial != null -> R.string.vehicle_in_dial
+            else -> R.string.vehicle_at_max
+        }
+        return getString(message, profile.limit)
+    }
+    val band = engine.torqueBand ?: return profile.redline?.let { getString(R.string.vehicle_manual_hint, it) }
+    if (rpm > band.last) return getString(R.string.vehicle_power_hint, engine.peakPowerRpm)
+    val label = if (engine == Engine.GHIBLI_330) R.string.vehicle_overboost_hint else R.string.vehicle_torque_hint
+    return getString(label, band.first, band.last)
 }

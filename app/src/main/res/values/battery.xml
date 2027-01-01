@@ -1,0 +1,43 @@
+<resources>
+    <string name="obd_voltage_source">ECU 电压</string>
+    <string name="battery_info">查看磷酸铁锂电瓶的电压与电量说明</string>
+    <string name="battery_title">12 V 磷酸铁锂启动电瓶</string>
+    <string name="battery_rest">久停复查参考　/　静置后电瓶端电压</string>
+    <string name="battery_target" translatable="false">≥ 13.2 V</string>
+    <string name="battery_check">低于此值建议充分静置后复测。992 请以原车要求为准。</string>
+    <string name="battery_running">运行电压　/　Antigravity 示例</string>
+    <string name="battery_use" translatable="false">13.3–14.5 V</string>
+    <string name="battery_regulation">充电系统会调压，范围因车而异。</string>
+    <string name="battery_example">静置电压与电量　/　Shorai 示例</string>
+    <string name="battery_high" translatable="false">13.4 V</string>
+    <string name="battery_full">约满电</string>
+    <string name="battery_mid" translatable="false">13.1 V</string>
+    <string name="battery_soc">约 40%</string>
+    <string name="battery_flat" formatted="false">电量从 90% 降至 30%，电压变化也可能不到 0.4 V。</string>
+    <string name="battery_caution">OBD 读取 ECU 或适配器供电。零转速也可能有负载，无法据此推算剩余电量。</string>
+    <style name="BatteryInfoButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:src">@drawable/ic_info</item>
+        <item name="tint">?attr/colorPrimary</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+    <style name="BatteryText" parent="ObdCaption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:paddingVertical">4dp</item>
+    </style>
+    <style name="BatteryLabel" parent="RunSmall">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+    </style>
+    <style name="BatteryBar" parent="Widget.AppCompat.ProgressBar.Horizontal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">6dp</item>
+        <item name="android:progressTint">?attr/colorPrimary</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+</resources>
